@@ -1,10 +1,16 @@
-// Service worker do XP do Xê: recebe as notificações do Firebase e abre o app ao tocar.
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-firebase.initializeApp({"apiKey": "AIzaSyCqAnK0rLvxyywVo8PNnRXOOsIYmtWh29I", "authDomain": "xp-do-xe.firebaseapp.com", "projectId": "xp-do-xe", "storageBucket": "xp-do-xe.firebasestorage.app", "messagingSenderId": "304829972476", "appId": "1:304829972476:web:f6ddd9ca2d8093378f7c79"});
-firebase.messaging();
+// Service worker do XP do Xê: mostra as notificações (enviadas pelo Firebase) e abre o app ao tocar.
+// v2: sem bibliotecas externas, mostra o aviso sempre (inclusive com o app aberto).
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('push', e => {
+  let j = {};
+  try { j = e.data ? e.data.json() : {}; } catch (x) { j = {notification: {body: e.data ? e.data.text() : ''}}; }
+  const n = j.notification || j.data || {};
+  const link = (j.fcmOptions && j.fcmOptions.link) || (j.data && j.data.link) || './';
+  e.waitUntil(self.registration.showNotification(n.title || 'XP do Xê', {
+    body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {link: link}
+  }));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
