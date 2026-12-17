@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="XP do Xê">
+<meta name="theme-color" content="#1747c4">
+<script>window.XPXE_PWA={"api": "https://script.google.com/macros/s/AKfycbwRHWT_ukuQNGuaU7J5Miw4ISUFb3BHJQgrj6_PlzlkvcbOUuCixiJHujJxabOR5WNb/exec", "firebase": {"apiKey": "AIzaSyCqAnK0rLvxyywVo8PNnRXOOsIYmtWh29I", "authDomain": "xp-do-xe.firebaseapp.com", "projectId": "xp-do-xe", "storageBucket": "xp-do-xe.firebasestorage.app", "messagingSenderId": "304829972476", "appId": "1:304829972476:web:f6ddd9ca2d8093378f7c79"}, "vapid": "BIiycDMFTe8jjKkpJBWP3gVXF75boX7veqw3F3mWyJ4xkNghioBFhp-l4pFdlNJ27e4utpaG3gMXPDfKC6MmhOA"};</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XP do Xê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday team game for the barbers, lively but tidy
+   IDEA a barbershop loyalty card turned into a game screen: pole stripes, gold XP coins, a podium
+   PICTURE the blue XP card with the barber-pole progress bar running to the next prize
+   COLOUR ground light grey-blue / night navy, brand blue #1747c4, gold #ffbe2e for XP, pole red for losses
+   TYPE Rubik 800 for numbers and titles + Inter for text
+   LAYOUT one phone column (max 520px): blue band on top of every screen, white cards below, floating tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#060b1c);--card:light-dark(#fff,#101a35);--soft:light-dark(#f1f4fa,#18244a);--ink:light-dark(#0f1a3a,#eef2ff);--mut:light-dark(#56627f,#a6b1cd);--line:light-dark(#e2e7f2,#24325c);--brand:#1747c4;--bt:light-dark(#1747c4,#9ab8ff);--gold:#ffbe2e;--goldbg:light-dark(#fff3d1,#3a2c07);--goldink:light-dark(#6e4a00,#ffd56b);--red:light-dark(#c81d36,#ff7487);--redbg:light-dark(#fdebee,#3a0e17);--ok:light-dark(#0f7a4a,#62d99c);--okbg:light-dark(#e2f5ea,#0b3322);--wait:light-dark(#8c5a00,#f3c264);--waitbg:light-dark(#fff1d6,#3a2a08);--fire:light-dark(#e2560b,#ff9a4d);--sh:0 1px 2px rgba(15,26,58,.06),0 4px 14px -8px rgba(15,26,58,.22)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid #6f95ff;outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh}
+.strip{height:6px;background:repeating-linear-gradient(-45deg,#d1203a 0 10px,#fff 10px 16px,#1747c4 16px 26px,#fff 26px 32px)}
+.appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--brand);color:#fff}
+.appbar .av{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.who{flex:1;line-height:1.2}
+.who b{display:block;font:700 17px/1.25 Rubik,Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small{display:block;font-size:13px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apx{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);border-radius:99px;padding:5px 11px 5px 6px;font:700 14px Rubik,Inter,sans-serif;white-space:nowrap}
+.ib{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.out{flex:none;height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:none;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.scr{padding:0 16px 24px}
+body.in .scr{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+.band{margin:0 -16px 16px;padding:8px 20px 24px;background:linear-gradient(180deg,#1747c4 0%,#1139a6 100%);color:#fff;border-radius:0 0 28px 28px}
+.saldo{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.saldo>span{font:800 26px/1.15 Rubik,Inter,sans-serif;letter-spacing:-.01em}
+.wkr{display:block;font:500 14px/1.4 Inter,sans-serif;opacity:.86;margin-top:4px;letter-spacing:0}
+.saldo>b{font:800 36px/1 Rubik,Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.hx{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cl{font-size:14px;opacity:.86;font-weight:500}
+.big{font:800 clamp(54px,17vw,72px)/1 Rubik,Inter,sans-serif;letter-spacing:-.03em;margin:2px 0 4px}
+.big small{font:700 18px Inter,sans-serif;margin-left:6px;opacity:.86;letter-spacing:0}
+.rk{flex:none;width:78px;height:78px;border-radius:50%;background:var(--gold);color:#3d2a00;display:grid;place-content:center;text-align:center;line-height:1;box-shadow:0 0 0 6px rgba(255,255,255,.14)}
+.rk b{font:800 30px/1 Rubik,Inter,sans-serif}
+.rk small{font-size:11px;font-weight:700;margin-top:3px}
+.wkc{font-size:15px;opacity:.92}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 11px;font-size:13px;font-weight:600}
+.pill.gold{background:var(--gold);color:#3d2a00}
+.nx{display:flex;justify-content:space-between;gap:8px;margin:18px 0 8px;font-size:14px}
+.nx span:last-child{white-space:nowrap;font-weight:700}
+.polew{display:flex;align-items:center;gap:10px}
+.pole{flex:1;height:20px;border-radius:99px;background:rgba(0,0,0,.25);overflow:hidden;border:2px solid #fff}
+.pole i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(-45deg,#fff 0 8px,#d1203a 8px 16px,#fff 16px 24px,#0b2266 24px 32px);animation:turn 1.6s linear infinite;transition:width .5s}
+@keyframes turn{to{background-position:45.25px 0}}
+.nxi{flex:none;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.nxi svg{width:38px;height:38px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 19px/1.2 Rubik,Inter,sans-serif;margin:24px 2px 10px}
+.sh span{font:600 14px Inter,sans-serif;color:var(--mut)}
+.lead{color:var(--mut);font-size:15px;margin:0 2px 12px}
+.note{color:var(--mut);font-size:13px;margin:16px 2px 0;line-height:1.45}
+.empty{background:var(--card);border-radius:20px;padding:20px;color:var(--mut);text-align:center;margin:0;box-shadow:var(--sh)}
+.box{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);margin-bottom:12px}
+.x2{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:12px}
+.x2b{flex:none;width:54px;height:54px;border-radius:16px;background:var(--goldbg);color:var(--goldink);display:grid;place-items:center;font:800 23px Rubik,Inter,sans-serif}
+.x2 b{display:block;font-size:16px;line-height:1.3}
+.x2 small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}
+.x2.on{background:var(--gold);color:#3d2a00}
+.x2.on .x2b{background:#3d2a00;color:var(--gold)}
+.x2.on small{color:#553a00}
+.seqh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seqh>span:first-child{display:flex;align-items:center;gap:8px;font:700 17px Rubik,Inter,sans-serif}
+.fl{width:22px;height:22px;fill:var(--fire)}
+.seqn{font:800 17px Rubik,Inter,sans-serif;color:var(--fire);white-space:nowrap}
+.flames{display:flex;align-items:center;gap:8px;margin:12px 0}
+.flames i{flex:1;max-width:52px;aspect-ratio:1;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.flames i .fl{width:58%;height:58%;fill:var(--line)}
+.flames i.on{background:linear-gradient(180deg,#ffb020,#ff5e00)}
+.flames i.on .fl{fill:#fff}
+.flames i.today{box-shadow:inset 0 0 0 2px var(--fire)}
+.seqx{margin-left:auto;font:800 16px Rubik,Inter,sans-serif;color:var(--goldink);background:var(--goldbg);border-radius:12px;padding:9px 10px;white-space:nowrap}
+.meta .seqh>span:first-child svg{width:22px;height:22px;fill:none;stroke:var(--bt);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.metan{font:800 17px Rubik,Inter,sans-serif;color:var(--bt);white-space:nowrap}
+.cells{display:grid;gap:6px;margin:12px 0}
+.cells i{height:26px;border-radius:8px;background:var(--soft)}
+.cells i.on{background:var(--brand)}
+.meta.ok .cells i.on{background:var(--gold)}
+.meta.ok .metan{color:var(--goldink)}
+.meta p{margin:0;font-size:15px}
+.meta small{display:block;color:var(--mut);font-size:13px;margin-top:6px;line-height:1.4}
+.seq p{margin:0;font-size:15px}
+.seq small{display:block;color:var(--mut);font-size:13px;margin-top:6px;line-height:1.4}
+.list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.list>li+li{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px}
+.grow{flex:1;line-height:1.3}
+.grow small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.grow s{opacity:.7}
+.qi{flex:none;width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--brand) 12%,var(--card));color:var(--bt);display:grid;place-items:center}
+.qi.ok{background:var(--okbg);color:var(--ok)}
+.qi.pend{background:var(--waitbg);color:var(--wait)}
+.qi.gold{background:var(--goldbg);color:var(--goldink)}
+.si{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xp{font:700 15px Rubik,Inter,sans-serif;white-space:nowrap;color:var(--ok)}
+.xp.neg{color:var(--red)}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.pend{background:var(--waitbg);color:var(--wait)}
+.tag.no{background:var(--soft);color:var(--mut)}
+.tag.bad{background:var(--redbg);color:var(--red)}
+.x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:transform .1s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{background:var(--soft);color:var(--mut);cursor:default}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px;white-space:nowrap}
+.xp,.tag,.seqn,.x2c,.apx,.rpx,.btn.sm,.nx span:last-child,.saldo>b{flex:none}
+.btn.wide{display:block;width:100%;min-height:54px;font-size:16px;border-radius:16px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.conf{background:var(--ok)}
+.btn.warn{background:var(--red)}
+.btn.wa{background:#1a9e50;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.step{flex:none;display:flex;align-items:center;background:var(--soft);border-radius:14px;padding:3px}
+.step button{width:40px;height:40px;border:0;border-radius:11px;background:var(--card);color:var(--bt);font-size:22px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,26,58,.12)}
+.step button:disabled{background:none;box-shadow:none;color:var(--mut);opacity:.45;cursor:default}
+.step output{min-width:30px;text-align:center;font:700 17px Rubik,Inter,sans-serif}
+.sendbar{position:sticky;bottom:92px;z-index:3;margin-top:14px}
+.sendbar .btn:not(:disabled){box-shadow:0 10px 24px -10px rgba(23,71,196,.8)}
+.x2c{background:var(--gold);color:#3d2a00;border-radius:12px;padding:6px 10px;font:800 16px Rubik,Inter,sans-serif;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{background:var(--card);border-radius:20px;padding:12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:3px}
+.item .ico{height:86px;border-radius:14px;background:var(--soft);display:grid;place-items:center;margin-bottom:6px}
+.item .ico svg{width:66px;height:66px}
+.item>b{font-size:15px;line-height:1.25}
+.cost{display:flex;align-items:center;gap:5px;font:800 17px Rubik,Inter,sans-serif}
+.coin{width:17px;height:17px;flex:none}
+.item small{color:var(--mut);font-size:13px}
+.mp{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:4px}
+.mp i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.item .go{margin-top:auto;padding-top:10px}
+.item .go .btn{width:100%}
+.champ{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:12px;font-size:15px;line-height:1.35}
+.champ small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.champ.on{background:var(--gold);color:#3d2a00}
+.champ.on small{color:#553a00}
+.tro{width:36px;height:36px;flex:none;fill:none;stroke:var(--goldink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.champ.on .tro{stroke:#3d2a00}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin-top:16px}
+.pd{text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pd .av{width:50px;height:50px;font-size:20px;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.pd.p1 .av{width:62px;height:62px;font-size:24px;box-shadow:0 0 0 3px var(--gold)}
+.pd b{font-size:15px;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxp{font-size:13px;opacity:.9;font-weight:600;white-space:nowrap}
+.blk{width:100%;border-radius:14px 14px 6px 6px;background:rgba(255,255,255,.16);font:800 22px Rubik,Inter,sans-serif;display:grid;place-items:center;margin-top:6px}
+.p1 .blk{height:90px;background:var(--gold);color:#3d2a00}
+.p2 .blk{height:66px}
+.p3 .blk{height:50px}
+.pd.me b{text-decoration:underline;text-underline-offset:3px}
+.rank{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.rank li{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.rank li+li{border-top:1px solid var(--line)}
+.rank li.me{background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+.pos{flex:none;width:30px;font:800 17px Rubik,Inter,sans-serif;color:var(--mut)}
+.bar{display:block;position:relative;height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden}
+.bar .mk{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--gold)}
+.champ small.minl{color:var(--ink)}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.av{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 17px Rubik,Inter,sans-serif;flex:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.22);border-radius:14px;padding:4px;margin-top:16px}
+.seg button{min-height:40px;border:0;border-radius:11px;background:none;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1747c4}
+.rh{font:800 24px/1.15 Rubik,Inter,sans-serif;letter-spacing:-.01em;margin:18px 0 0}
+.rh small{display:block;font:500 14px/1.4 Inter,sans-serif;opacity:.86;margin-top:4px;letter-spacing:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.tile b{display:block;font:800 26px/1.15 Rubik,Inter,sans-serif;white-space:nowrap}
+.tile span{font-size:13px;color:var(--mut)}
+.tile.neg b{color:var(--red)}
+.boxh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 17px Rubik,Inter,sans-serif;margin:0}
+.boxh span{font:500 13px Inter,sans-serif;color:var(--mut)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:160px;margin-top:12px}
+.dc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.dc em{font:700 12px Rubik,Inter,sans-serif;font-style:normal;color:var(--ink);white-space:nowrap}
+.dc i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:color-mix(in srgb,var(--brand) 75%,var(--card))}
+.dc.dd i{background:var(--gold)}
+.dc span{font-size:12px;color:var(--mut)}
+.dc.hj span{color:var(--ink);font-weight:700}
+.fnd{margin:12px 0 0;font-size:14px;color:var(--mut)}
+.fnd b{color:var(--ink)}
+.rph{display:flex;align-items:center;gap:12px}
+.rph .grow b{font:700 17px Rubik,Inter,sans-serif}
+.rpx{font:800 22px Rubik,Inter,sans-serif;white-space:nowrap}
+.rpx.neg{color:var(--red)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.kv div{background:var(--soft);border-radius:12px;padding:8px 10px}
+.kv dt{font-size:12px;color:var(--mut)}
+.kv dd{margin:0;font-weight:700;font-size:15px}
+.kv dd.neg{color:var(--red)}
+.tops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tchip{font-size:13px;background:color-mix(in srgb,var(--brand) 10%,var(--card));color:var(--bt);border-radius:99px;padding:4px 10px}
+.team{display:grid;gap:10px}
+.tm{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:20px;padding:14px;box-shadow:var(--sh);color:var(--ink);cursor:pointer;font-size:16px;line-height:1.3}
+.tm .grow b{font:700 17px Rubik,Inter,sans-serif}
+.tmr{text-align:right;flex:none}
+.tmr b{display:block;font:800 18px Rubik,Inter,sans-serif;white-space:nowrap}
+.tmr small{display:inline-flex;align-items:center;gap:2px;color:var(--fire);font-weight:700;font-size:13px}
+.tmr .fl{width:15px;height:15px}
+.chev{color:var(--mut);font-size:24px;line-height:1}
+.back{background:none;border:0;color:inherit;font-weight:600;font-size:15px;padding:6px 0 10px;cursor:pointer}
+.who2{display:flex;align-items:center;gap:12px}
+.who2 .av{width:52px;height:52px;font-size:22px;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.who2 b{display:block;font:800 22px/1.2 Rubik,Inter,sans-serif}
+.pk{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 14px;min-height:56px;text-align:left;color:var(--ink);font-size:16px;cursor:pointer}
+.rd{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.pk.on{background:var(--redbg)}
+.pk.on .rd{border:7px solid var(--red)}
+.pf{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);display:grid;gap:14px;margin:12px 0}
+.lab{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.txt{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card);color:var(--ink)}
+.txt:focus,.cin:focus{border-color:var(--brand);outline:0}
+.amts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:52px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.cin{width:92px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;background:var(--card);color:var(--ink)}
+.zap{background:var(--okbg);border-radius:20px;padding:16px;margin-bottom:14px}
+.zap p{margin:0 0 10px}
+.apr{flex-wrap:wrap}
+.two{display:flex;gap:8px;width:100%;padding-left:52px}
+.two .btn{flex:1}
+.mini{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.mini svg{width:36px;height:36px}
+.stop{display:block;color:var(--red);font-weight:700;margin-top:2px}
+.stopbox{margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--redbg);color:var(--ink)}
+.stopbox b{display:block;color:var(--red);margin-bottom:4px}
+.stopbox .lnk{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}
+.stopbox small{display:block;color:var(--mut);margin-top:2px}
+.push{border:2px solid var(--brand)}
+.push>b{display:block;font:700 17px/1.3 Rubik,sans-serif;margin-bottom:4px}
+.push p{margin:0 0 10px;color:var(--mut);line-height:1.45}
+.push p:last-child{margin-bottom:0}
+.ver{margin:14px 0 0;text-align:center;color:var(--mut);font-size:12px}
+.login{min-height:calc(100vh - 6px);display:flex;flex-direction:column;background:linear-gradient(180deg,#1747c4,#0b2a86)}
+.lgtop{color:#fff;text-align:center;padding:32px 20px 26px}
+.logo svg{width:44px;height:64px}
+.lgtop h1{font:800 46px/1 Rubik,Inter,sans-serif;letter-spacing:-.02em;margin:10px 0 6px}
+.brand{font-size:15px;opacity:.86;font-weight:500}
+.sheet{flex:1;background:var(--bg);border-radius:28px 28px 0 0;padding:24px 16px 40px}
+.sheet h2{font:800 24px/1.2 Rubik,Inter,sans-serif;margin:0 0 4px}
+.sheet>p{margin:0 0 16px;color:var(--mut)}
+.people{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.person{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:0;border-radius:18px;padding:12px 14px;box-shadow:var(--sh);color:var(--ink);text-align:left;cursor:pointer;font-size:16px;min-height:70px}
+.person .av{width:46px;height:46px;font-size:19px}
+.person b{font:700 17px Rubik,Inter,sans-serif}
+.person small{display:block;color:var(--mut);font-size:13px}
+.pin{text-align:center}
+.pin .back{color:var(--bt);display:block}
+.av.lg{width:78px;height:78px;font-size:32px;margin:0 auto 12px}
+.pin>p{margin:0;color:var(--mut)}
+.dots{display:flex;justify-content:center;gap:16px;margin:18px 0 4px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--bt)}
+.dots i.on{background:var(--bt)}
+.dots.err i{border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.perr{color:var(--red);min-height:22px;font-size:14px;margin:6px 0 10px;font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 24px;justify-content:center}
+.pad button{width:74px;height:74px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh);font:600 28px Rubik,Inter,sans-serif;color:var(--ink);cursor:pointer}
+.pad button:active{background:color-mix(in srgb,var(--brand) 16%,var(--card))}
+.pad button:disabled{opacity:.5}
+.tabs{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 10px 30px -10px rgba(15,26,58,.4),0 0 0 1px var(--line)}
+.tab{position:relative;border:0;background:none;border-radius:16px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-weight:600;font-size:12px;cursor:pointer}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=page]{background:color-mix(in srgb,var(--brand) 13%,var(--card));color:var(--bt)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;padding:0 5px;line-height:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:light-dark(#0f1a3a,#eef2ff);color:light-dark(#fff,#0f1a3a);padding:12px 16px;border-radius:14px;font-size:15px;font-weight:500;width:max-content;max-width:min(440px,calc(100% - 32px));transition:opacity .25s,transform .25s;z-index:20;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.busybar{position:fixed;top:0;left:0;right:0;height:3px;z-index:30;opacity:0;background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:load 1s linear infinite;pointer-events:none}
+body.busy .busybar{opacity:1}
+@keyframes load{from{background-position:-60% 0}to{background-position:160% 0}}
+.ov{position:fixed;inset:0;z-index:15;background:rgba(6,11,28,.62);display:grid;place-items:center;padding:20px}
+.ovb{background:var(--card);border-radius:24px;padding:22px;width:min(420px,100%);max-height:85vh;overflow:auto;border-top:6px solid var(--red)}
+.ovb h2{font:800 24px/1.2 Rubik,Inter,sans-serif;color:var(--red);margin:0 0 6px}
+.ovb ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.ovb li{display:flex;gap:12px;align-items:flex-start;background:var(--redbg);border-radius:12px;padding:10px 12px;font-size:15px}
+.ovb li span{flex:1}
+.ovb li b{flex:none}
+.ovb p{margin:0;color:var(--mut);font-size:15px}
+.ovb .btn{margin-top:16px}
+@media(max-width:370px){.pad{grid-template-columns:repeat(3,66px);gap:12px 18px}.pad button{width:66px;height:66px}.apx{display:none}}
+@media(prefers-reduced-motion:reduce){.pole i,.busybar,.dots.err i{animation:none}.pole i,.toast,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="busybar" aria-hidden="true"></div>
+<div class="app">
+  <div class="strip"></div>
+  <div class="appbar" id="appbar" hidden></div>
+  <main class="scr" id="scr"></main>
+  <nav class="tabs" id="tabs" aria-label="Seções do app" hidden></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=v=>Number(v||0).toLocaleString('pt-BR');
+const brl=v=>Number(v||0).toFixed(2).replace('.',',');
+const cap=s=>String(s||'').replace(/^./,c=>c.toUpperCase());
+const sv=x=>`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3" fill="currentColor" opacity=".13"/>${x}</svg>`;
+const can=(c,band)=>`<rect x="21" y="9" width="22" height="47" rx="5" fill="${c}"/>${band}<ellipse cx="32" cy="10" rx="11" ry="3" fill="#cfd5dd"/><rect x="25" y="15" width="3" height="37" rx="1.5" fill="#fff" opacity=".35"/>`;
+const bag=(c,e,x)=>sv(`<path d="M16 11h32l-2 7 3 30-2 7H17l-2-7 3-30z" fill="${c}"/><path d="M16 11l4 3 4-3 4 3 4-3 4 3 4-3 4 3 4-3M17 55l4-3 4 3 4-3 4 3 4-3 4 3 4-3 4 3" stroke="${e}" stroke-width="1.6" fill="none"/>${x}<rect x="20" y="18" width="3" height="30" rx="1.5" fill="#fff" opacity=".35"/>`);
+const ICON={
+  energ:sv(can('#1f4fbf','<rect x="21" y="22" width="22" height="17" fill="#c8f031"/><path d="M34 24l-7 8h5l-2 6 8-9h-5z" fill="#1f4fbf"/>')),
+  refri:sv(can('#c8102e','<path d="M21 29c7-4 15 4 22 0v7c-7 4-15-4-22 0z" fill="#fff"/>')),
+  dor:bag('#d9480f','#9c2f05','<path d="M24 41l9-17 9 17z" fill="#f7b733"/><circle cx="31" cy="34" r="1.2" fill="#c0560e"/><circle cx="35" cy="37" r="1.2" fill="#c0560e"/><circle cx="29" cy="38" r="1.2" fill="#c0560e"/>'),
+  ruf:bag('#f2b705','#a87a00','<ellipse cx="32" cy="34" rx="11" ry="8" fill="#fff1c9"/><path d="M23 31q3-3 6 0t6 0 6 0M23 35q3-3 6 0t6 0 6 0M24 39q3-3 6 0t6 0 5 0" stroke="#d9a51e" stroke-width="1.4" fill="none"/>'),
+  bala:sv('<path d="M7 25l8 7-8 7zM57 25l-8 7 8 7z" fill="#2fa4d9"/><rect x="14" y="22" width="36" height="20" rx="6" fill="#3fb6e8"/><rect x="18" y="25" width="28" height="4" rx="2" fill="#fff" opacity=".55"/><path d="M22 35h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'),
+  coco:sv('<path d="M20 18l4-7h16l4 7z" fill="#8fd18a"/><rect x="20" y="18" width="24" height="38" rx="2" fill="#5fb85a"/><rect x="37" y="3" width="3" height="11" rx="1.5" fill="#d9dde3"/><circle cx="32" cy="37" r="9" fill="#7a4b2a"/><circle cx="32" cy="37" r="5.5" fill="#fff"/><rect x="23" y="21" width="3" height="31" rx="1.5" fill="#fff" opacity=".3"/>'),
+  lanche:sv('<path d="M13 31a19 15 0 0 1 38 0z" fill="#e0a046"/>'+[[24,22],[32,19],[40,23],[28,26],[36,26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="1" fill="#fff4d6"/>`).join('')+'<path d="M12 32h40l-4 5-4-4-4 4-4-4-4 4-4-4-4 4-4-4-4 4z" fill="#5fb85a"/><rect x="13" y="36" width="38" height="7" rx="3.5" fill="#7a3b1c"/><rect x="14" y="40" width="36" height="5" fill="#f2c94c"/><path d="M14 45h36v2a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#e0a046"/>'),
+  pomada:sv('<path d="M14 30h36v16a18 6 0 0 1-36 0z" fill="#1747c4"/><ellipse cx="32" cy="30" rx="18" ry="6" fill="#0b2266"/><path d="M14 22h36v8a18 6 0 0 1-36 0z" fill="#c9ced8"/><ellipse cx="32" cy="22" rx="18" ry="6" fill="#eef1f6"/><rect x="22" y="35" width="20" height="6" rx="3" fill="#fff" opacity=".85"/>'),
+  cedo:sv('<circle cx="32" cy="31" r="20" fill="#fff" stroke="#1b1416" stroke-width="3"/>'+[0,90,180,270].map(a=>`<rect x="31" y="13" width="2" height="5" fill="#1b1416" transform="rotate(${a} 32 31)"/>`).join('')+'<path d="M32 19v12l-9 6" stroke="#1747c4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="32" cy="31" r="2.2" fill="#1b1416"/>'),
+  folga:sv('<rect x="12" y="14" width="40" height="40" rx="5" fill="#fff" stroke="#1b1416" stroke-width="2.5"/><path d="M12 19a5 5 0 0 1 5-5h30a5 5 0 0 1 5 5v7H12z" fill="#c8102e"/><rect x="20" y="9" width="3.5" height="10" rx="1.7" fill="#1b1416"/><rect x="40.5" y="9" width="3.5" height="10" rx="1.7" fill="#1b1416"/><path d="M23 40l6 6 12-13" stroke="#16703e" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  fini:sv('<path d="M18 10h28l-1 6 2 32-2 8H19l-2-8 2-32z" fill="#e8f3fb" stroke="#b9cfe0"/><path d="M18 10h28v5H18z" fill="#ff5fa2"/>'+[[25,26,'#ff4d6d'],[36,24,'#ffbe0b'],[30,33,'#3fb950'],[40,34,'#ff4d6d'],[25,42,'#8b5cf6'],[35,43,'#ffbe0b']].map(([x,y,c])=>`<path d="M${x-4} ${y}q2-5 4 0t4 0" stroke="${c}" stroke-width="3.2" stroke-linecap="round" fill="none"/>`).join('')),
+  choc:sv('<g transform="rotate(-14 32 34)"><rect x="10" y="20" width="44" height="26" rx="3" fill="#5a2e1c"/>'+[13,22].map(x=>[23,34].map(y=>`<rect x="${x}" y="${y}" width="7" height="9" rx="1.5" fill="#7a4630"/>`).join('')).join('')+'<rect x="31" y="17" width="25" height="32" rx="2" fill="#c8102e"/><rect x="31" y="17" width="4" height="32" fill="#e8c24a"/><rect x="40" y="27" width="11" height="11" rx="5.5" fill="#fff" opacity=".85"/></g>'),
+  bomb:sv('<path d="M8 25l14 7-14 7zM56 25l-14 7 14 7z" fill="#d9ad35"/><circle cx="32" cy="32" r="14" fill="#e8c24a"/><path d="M18.5 35c8 4 19 4 27 0" stroke="#a7771b" stroke-width="2" fill="none"/><circle cx="27" cy="26" r="4" fill="#fff" opacity=".5"/>'),
+  pac:sv('<rect x="14" y="20" width="36" height="28" rx="6" fill="#fff" opacity=".55" stroke="#c9b9a6"/><ellipse cx="32" cy="38" rx="15" ry="5" fill="#b98545"/><rect x="17" y="27" width="30" height="11" fill="#b98545"/><ellipse cx="32" cy="27" rx="15" ry="5" fill="#dcae6b"/>'+[[26,26],[33,28],[38,25],[29,29]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#a06d30"/>`).join(''))
+};
+const GIFT=sv('<rect x="14" y="26" width="36" height="26" rx="3" fill="#1747c4"/><rect x="11" y="19" width="42" height="9" rx="2" fill="#3a66e0"/><rect x="29" y="19" width="6" height="33" fill="#f2c94c"/><path d="M32 19c-4-8-13-8-12-2 1 3 7 3 12 2zM32 19c4-8 13-8 12-2-1 3-7 3-12 2z" fill="#f2c94c"/>');
+const ico=id=>ICON[id]||GIFT;
+const PT={
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3"/>',
+  cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-3h4l1.5 3"/>',
+  sci:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/>',
+  bot:'<path d="M10 2h4v4l2 3v12a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 13h8"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  ppl:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 8v6M14 11h6"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
+  paper:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  tel:'<path d="M5 4h3.5l2 5-2.4 1.6a11 11 0 0 0 5.3 5.3L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'
+};
+const SI={prox:PT.cal,story:PT.cam,extra:PT.sci,prod:PT.bot,aval:PT.star,indica:PT.ppl,essen:PT.crown,chegar:PT.clock,reels:PT.play,panf:PT.paper,volta:PT.tel,balc:PT.bag,agenda:PT.chat,sumido:PT.tel};
+const si=id=>`<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${SI[id]||PT.star}</svg>`;
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',basket:'<path d="M3 10h18l-2 10H5z"/><path d="M8 10l4-6 4 6M9 14v3M15 14v3"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/>',chart:'<path d="M3 21h18"/><path d="M6 17v-5M11 17V6M16 17v-8M21 17v-3"/>'};
+const CHECK='<svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const STAR=`<svg class="si" viewBox="0 0 24 24" aria-hidden="true">${PT.star}</svg>`;
+const TAG={aprovado:'<span class="tag ok">Aprovado</span>',pendente:'<span class="tag pend">Aguardando</span>',recusado:'<span class="tag no">Recusado</span>',desfeito:'<span class="tag no">Desfeito</span>',pen:'<span class="tag bad">Perdeu</span>'};
+const tagOf=e=>e.st==='desfeito'?TAG.desfeito:e.tipo==='penalidade'?TAG.pen:TAG[e.st]||'';
+const TROPHY='<svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>';
+const REFRESH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
+const FL='<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.2c.5 3.6 5.9 5.8 5.9 11.6a6.5 6.5 0 0 1-13 0c0-2.8 1.5-4.8 3-6 .1 2 1 3.3 2.3 3.7-.3-3.5.2-6.6 1.8-9.3z"/></svg>';
+const COIN='<svg class="coin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#ffbe2e"/><circle cx="8" cy="8" r="5" fill="none" stroke="#b37800" stroke-width="1.3"/><path d="M8 5.2v5.6" stroke="#b37800" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const LOGO='<svg viewBox="0 0 44 64" aria-hidden="true"><defs><pattern id="pp" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="14" height="14" fill="#fff"/><rect width="4.5" height="14" fill="#d1203a"/><rect x="7" width="4.5" height="14" fill="#1747c4"/></pattern></defs><rect x="8" y="2" width="28" height="8" rx="4" fill="#fff"/><rect x="11" y="10" width="22" height="44" rx="4" fill="url(#pp)" stroke="#fff" stroke-width="2.5"/><rect x="8" y="54" width="28" height="8" rx="4" fill="#fff"/></svg>';
+const ROLE={barbeiro:'Barbeiro',recepcao:'Recepção',dono:'Aprovações, equipe e relatório'};
+const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+const avs=x=>x.funcao==='dono'?'background:#0f1a3a;color:#fff':'background:'+x.cor;
+const has=i=>i.estoque===null||i.estoque>0;
+const xps=e=>e.gratis?'grátis':(e.xp>0?'+':'')+nf(e.xp);
+const PWA=window.XPXE_PWA||null;
+const call=(fn,...a)=>PWA?fetch(PWA.api,{method:'POST',body:JSON.stringify({fn,a}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'})
+  .then(r=>{if(!r.ok)throw new Error('Sem conexão com o servidor ('+r.status+').');return r.json()})
+  .then(j=>{if(!j.ok)throw new Error(j.e);return j.r},e=>{throw new Error(e&&e.message&&/fetch|network|load/i.test(e.message)?'Sem internet. Tente de novo.':errMsg(e))})
+  :new Promise((ok,no)=>{google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)});
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SOLO=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pushSt='';
+function pushBox(){
+  if(!PWA||!S)return '';
+  if(IOS&&!SOLO)return `<section class="box push"><b>Instale o app no iPhone</b><p>Para receber os avisos: no Safari, toque em <b>Compartilhar</b> <span aria-hidden="true">⬆︎</span> e depois em <b>Adicionar à Tela de Início</b>. Depois abra pelo ícone.</p></section>`;
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return '';
+  if(Notification.permission==='denied')return `<section class="box push"><b>Notificações bloqueadas</b><p>Para ligar: Ajustes do iPhone → Notificações → XP do Xê → Permitir.</p></section>`;
+  if(S.celulares>0&&Notification.permission==='granted')return '';
+  return `<section class="box push"><b>Receba os avisos no celular</b><p>Aprovações, metas, lembrete do fim do dia e quando você perder XP.</p><button class="btn wide" data-a="push"${pushSt==='wait'?' disabled':''}>${pushSt==='wait'?'Ativando…':'Ativar notificações'}</button></section>`;
+}
+async function ativarPush(){
+  pushSt='wait';render();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted')throw new Error('Você não permitiu as notificações.');
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const {initializeApp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const {getMessaging,getToken}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');
+    const tk=await getToken(getMessaging(initializeApp(PWA.firebase)),{vapidKey:PWA.vapid,serviceWorkerRegistration:reg});
+    if(!tk)throw new Error('O celular não entregou o endereço de notificação.');
+    pushSt='';await run('inscrever',tk);
+  }catch(e){pushSt='';toast(errMsg(e));render()}
+}
+const errMsg=e=>String(e&&e.message||e||'Algo deu errado.').replace(/^(Error|Exception|ScriptError):\s*/,'');
+let T=null,S=null,P=null,L={sel:'',pin:'',err:'',wait:false},tab='',draft={},busy=false,tt=0,loadErr='',conf='',confT=0,lastView='',who='',pen=null,zap=null,relW=0;
+const pad2=n=>String(n).padStart(2,'0');
+const agora=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const hojeIdx=()=>(new Date().getDay()+6)%7;
+const novaPen=()=>({id:'',xp:0,mot:'',cli:'',obs:'',qd:agora()});
+const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea'))};
+try{T=localStorage.getItem('xpxe-token')}catch(e){}
+function keep(t){T=t;try{if(t)localStorage.setItem('xpxe-token',t);else localStorage.removeItem('xpxe-token')}catch(e){}}
+function toast(t){if(!t)return;const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),t.length>70?5500:2800)}
+function setBusy(b){busy=b;document.body.classList.toggle('busy',b)}
+function lost(){keep(null);S=null;tab='';draft={};toast('Entre de novo com seu PIN');loadPeople()}
+async function run(fn,...a){
+  if(busy)return false;
+  setBusy(true);let ok=false;
+  try{const r=await call(fn,T,...a);S=r;ok=true;toast(r.msg)}
+  catch(e){const m=errMsg(e);if(m.indexOf('SESSAO')>=0){setBusy(false);lost();return false}toast(m)}
+  setBusy(false);render();return ok;
+}
+async function refresh(quiet){
+  if(!T||busy)return;
+  if(!quiet)setBusy(true);
+  try{S=await call('estado',T);loadErr=''}
+  catch(e){const m=errMsg(e);if(m.indexOf('SESSAO')>=0){setBusy(false);lost();return}if(!quiet)toast('Não deu para atualizar: '+m)}
+  setBusy(false);render();
+}
+async function loadPeople(){
+  P=null;loadErr='';render();
+  try{P=await call('pessoas')}catch(e){loadErr=errMsg(e)}
+  render();
+}
+async function boot(){
+  if(T){
+    try{S=await call('estado',T);render();return}
+    catch(e){const m=errMsg(e);if(m.indexOf('SESSAO')<0){loadErr=m;render();return}keep(null)}
+  }
+  loadPeople();
+}
+
+const VERSAO='17/12',PARADO=3;
+function login(){
+  const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
+  if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
+  if(!P)return `<div class="login">${top}<div class="sheet"><h2>Carregando…</h2><p>Só um instante.</p></div></div>`;
+  if(!L.sel)return `<div class="login">${top}<div class="sheet"><h2>Quem é você?</h2><p>Toque no seu nome e digite seu PIN.</p>
+    <ul class="people">${P.map(x=>`<li><button class="person" data-a="pick" data-id="${esc(x.id)}"><span class="av" style="${avs(x)}">${esc((x.nome||'?')[0])}</span><span class="grow"><b>${esc(x.nome)}</b><small>${ROLE[x.funcao]||''}</small></span><span class="chev" aria-hidden="true">›</span></button></li>`).join('')}</ul><p class="ver">Versão do app: ${VERSAO}</p></div></div>`;
+  const x=P.find(p=>p.id===L.sel)||{nome:'?',cor:'#666',funcao:''};
+  return `<div class="login">${top}<div class="sheet pin"><button class="back" data-a="pick" data-id="">‹ Voltar</button><span class="av lg" style="${avs(x)}">${esc(x.nome[0])}</span><h2>${x.funcao==='dono'?esc(x.nome):'Olá, '+esc(x.nome)}</h2><p>${L.wait?'Conferindo…':'Digite seu PIN de 4 números'}</p>
+    <div class="dots${L.err?' err':''}" aria-label="${L.pin.length} de 4 números digitados">${[0,1,2,3].map(i=>`<i class="${i<L.pin.length?'on':''}"></i>`).join('')}</div>
+    <p class="perr" role="alert">${esc(L.err)}</p>
+    <div class="pad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k?`<button data-a="key" data-id="${k}" aria-label="${k==='del'?'Apagar':k}" ${L.wait?'disabled':''}>${k==='del'?'⌫':k}</button>`:'<span></span>').join('')}</div></div></div>`;
+}
+async function key(k){
+  if(L.wait)return;
+  if(k==='del'){L.pin=L.pin.slice(0,-1);L.err='';render();return}
+  if(L.pin.length>=4)return;
+  L.pin+=k;L.err='';
+  if(L.pin.length<4){render();return}
+  L.wait=true;render();
+  try{
+    const r=await call('entrar',L.sel,L.pin);
+    if(r.ok){keep(r.token);S=r.estado;tab='';draft={};relW=0;L={sel:'',pin:'',err:'',wait:false};toast(S.eu.funcao==='dono'?'Painel do dono aberto':'Bem-vindo, '+S.eu.nome)}
+    else{L.pin='';L.err=r.msg;L.wait=false}
+  }catch(e){L.pin='';L.err=errMsg(e);L.wait=false}
+  render();
+}
+
+function hist(l){
+  if(!l.length)return '<p class="empty">Nada lançado ainda.</p>';
+  return `<ul class="list hist">${l.map(e=>`<li class="row"><span class="grow">${esc(e.desc)}<small>${esc(e.quando)}</small></span><span class="xp${e.xp<0?' neg':''}">${xps(e)}</span>${tagOf(e)}${e.st==='pendente'?`<button class="x" data-a="cancel" data-id="${esc(e.id)}" aria-label="Cancelar lançamento">×</button>`:''}</li>`).join('')}</ul>`;
+}
+function x2(){
+  const d=S.dobro;if(!d||d.idx<0)return '';
+  if(d.hoje)return `<div class="x2 on"><span class="x2b">2×</span><span><b>Hoje é ${esc(d.dia)} em dobro</b><small>Toda ação lançada hoje vale o dobro de XP. Missões e bônus seguem iguais.</small></span></div>`;
+  const n=(d.idx-hojeIdx()+7)%7;
+  return `<div class="x2"><span class="x2b">2×</span><span><b>${esc(cap(d.dia))} é dia de XP em dobro</b><small>${n===1?'É amanhã':'Faltam '+n+' dias'}. Toda ação lançada nesse dia vale o dobro.</small></span></div>`;
+}
+function seqBox(){
+  const q=S.seq;if(!q||!q.meta)return '';
+  const c=q.dias%q.meta,full=q.dias>0&&c===0,on=full?q.meta:c,falta=q.meta-on;
+  return `<section class="box seq"><div class="seqh"><span>${FL}Sequência</span><span class="seqn">${q.dias} ${q.dias===1?'dia seguido':'dias seguidos'}</span></div>
+  <div class="flames" role="img" aria-label="${on} de ${q.meta} dias">${Array.from({length:q.meta},(_,i)=>`<i class="${i<on?'on':''}${i===on&&!S.bonusHoje&&!full?' today':''}">${FL}</i>`).join('')}<span class="seqx">+${nf(q.bonus)}</span></div>
+  <p>${full?`Você fechou ${q.meta} dias seguidos e ganhou <b>+${nf(q.bonus)} XP</b>. Continue para o próximo bônus.`:`${falta===1?(S.bonusHoje?'Feche todas as missões no próximo dia de trabalho':'Feche todas as missões hoje'):'Feche todas as missões por mais '+falta+' dias seguidos'} para ganhar <b>+${nf(q.bonus)} XP</b>.`}</p>
+  <small>Folga não quebra a sequência. Dia trabalhado sem fechar as missões zera.</small></section>`;
+}
+const VTXT={campeao:'Campeão da semana passada: 1 lanche grátis'};
+function metaBox(){
+  const m=S.metaRec;if(!m||!m.alvo)return '';
+  const ok=m.n>=m.alvo,f=m.alvo-m.n,cols=Math.min(m.alvo,10);
+  return `<section class="box meta${ok?' ok':''}"><div class="seqh"><span><svg viewBox="0 0 24 24" aria-hidden="true">${IC.trophy}</svg>Meta da semana</span><span class="metan">${nf(m.n)} de ${nf(m.alvo)}</span></div>
+  <div class="cells" style="grid-template-columns:repeat(${cols},minmax(0,1fr))" role="img" aria-label="${m.n} de ${m.alvo}">${Array.from({length:m.alvo},(_,i)=>`<i class="${i<m.n?'on':''}"></i>`).join('')}</div>
+  <p>${m.ganhou?`Meta batida! Você ganhou <b>+${nf(m.bonus)} XP</b>.`:ok?'Meta batida nesta semana!':`${f===1?'Falta 1':'Faltam '+f} nesta semana para ganhar <b>+${nf(m.bonus)} XP</b>.`}</p>
+  <small>${m.itens.length>1?'Contam':'Conta'}: ${m.itens.map(s=>esc(s.replace(/\s*\(.*\)\s*$/,''))).join(' · ')}.${m.pend?` ${m.pend} aguardando aprovação.`:''} Zera toda segunda.</small></section>`;
+}
+function home(){
+  const av=S.disponivel,nx=S.itens.filter(has).sort((a,b)=>a.preco-b.preco).find(i=>i.preco>av),pct=nx?Math.min(100,Math.max(4,av/nx.preco*100)):100;
+  const ms=S.missoes,done=ms.filter(m=>m.st==='aprovado').length,bar=S.eu.funcao==='barbeiro';
+  return `<section class="band card hero"><div class="hx"><div><div class="cl">Seu saldo</div><div class="big">${nf(S.saldo)}<small>XP</small></div><div class="wkc">${nf(S.xpSemana)} XP nesta semana</div></div>
+    ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
+    ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
+    <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>
+  ${pushBox()}${metaBox()}${S.dobro&&S.dobro.hoje?x2():''}${seqBox()}
+  ${ms.length?`<h3 class="sh">Missões de hoje <span>${done} de ${ms.length}</span></h3>
+  <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
+    ${S.bonus>0?`<li class="row bonus"><span class="qi gold">${S.bonusHoje?CHECK:STAR}</span><span class="grow">Bônus: fazer as ${ms.length} missões<small>+${S.bonus} XP e conta para a sequência</small></span>${S.bonusHoje?'<span class="tag ok">Ganho</span>':`<span class="tag no">${done} de ${ms.length}</span>`}</li>`:''}</ul>`:''}
+  ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
+  <h3 class="sh">Últimos lançamentos</h3>${hist(S.meus.slice(0,8))}`;
+}
+const capOf=s=>s.max?Math.max(0,s.max-(s.hoje||0)):50;
+function lanc(){
+  const k=S.dobro&&S.dobro.hoje?2:1,tot=S.acoes.reduce((a,s)=>a+(draft[s.id]||0)*s.xp*k,0);
+  return `<section class="band saldo"><span>Lançar XP<small class="wkr">Marque o que você fez hoje. O XP entra quando o dono aprovar.</small></span>${k>1?'<span class="x2c">2× hoje</span>':''}</section>
+  <ul class="list acts">${S.acoes.map(s=>{const q=draft[s.id]||0,c=capOf(s),lim=s.max?(c<=0?' · limite de hoje atingido':` · máx. ${s.max} por dia${s.hoje?`, já lançou ${s.hoje}`:''}`):'';
+    return `<li class="row"><span class="qi">${si(s.id)}</span><span class="grow">${esc(s.nome)}<small>${k>1?`<s>+${s.xp}</s> +${s.xp*k} XP cada`:`+${s.xp} XP cada`}${lim}${s.obs?' · '+esc(s.obs):''}</small></span><div class="step"><button data-a="dq" data-id="${esc(s.id)}" data-d="-1" aria-label="Menos ${esc(s.nome)}" ${q?'':'disabled'}>−</button><output>${q}</output><button data-a="dq" data-id="${esc(s.id)}" data-d="1" aria-label="Mais ${esc(s.nome)}" ${q<c?'':'disabled'}>+</button></div></li>`}).join('')}</ul>
+  <div class="sendbar"><button class="btn wide" data-a="send" ${tot?'':'disabled'}>${tot?`Enviar para aprovação · +${nf(tot)} XP`:'Escolha o que lançar'}</button></div>
+  ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:14px">${x2()}</div>`:''}
+  <h3 class="sh">Enviados hoje</h3>${hist(S.meus.filter(e=>e.hoje))}`;
+}
+function card(i){
+  const av=S.disponivel,ok=av>=i.preco&&has(i),fr=S.voucher&&i.grupo==='lanche',c=conf===i.id;
+  const b=fr?`<button class="btn sm${c?' conf':''}" data-a="free" data-id="${esc(i.id)}" ${has(i)?'':'disabled'}>${!has(i)?'Esgotado':c?'Confirmar':'Pegar grátis'}</button>`
+    :`<button class="btn sm${c?' conf':''}" data-a="redeem" data-id="${esc(i.id)}" ${ok?'':'disabled'}>${!has(i)?'Esgotado':!ok?'Faltam '+nf(i.preco-av)+' XP':c?'Confirmar troca':'Trocar'}</button>`;
+  const prog=!fr&&has(i)&&!ok?`<span class="mp"><i style="width:${Math.max(4,av/i.preco*100)}%"></i></span>`:'';
+  return `<div class="item"><div class="ico">${ico(i.id)}</div><b>${esc(i.nome)}</b><span class="cost">${COIN}${nf(i.preco)} XP</span><small>${i.estoque===null?'Prêmio especial':i.estoque>0?i.estoque+' na cesta':'Esgotado'}</small>${prog}<div class="go">${b}</div></div>`;
+}
+function cesta(){
+  const g=t=>S.itens.filter(i=>i.grupo===t).sort((a,b)=>a.preco-b.preco).map(card).join('');
+  const pr=S.meus.filter(e=>e.tipo==='troca'&&e.st==='pendente');
+  return `<section class="band saldo"><span>Cesta<small class="wkr">Seu saldo para troca</small></span><b>${nf(S.disponivel)} XP</b></section>
+  ${S.voucher?`<div class="champ on">${TROPHY}<span><b>Você foi o campeão da semana passada!</b><small>Escolha 1 lanche da cesta de graça. Os prêmios grandes continuam usando o saldo.</small></span></div>`:''}
+  ${pr.length?`<h3 class="sh">Aguardando entrega</h3>${hist(pr)}`:''}
+  <h3 class="sh">Lanches</h3><div class="grid">${g('lanche')}</div>
+  ${S.itens.some(i=>i.grupo==='grande')?`<h3 class="sh">Prêmios grandes</h3><div class="grid">${g('grande')}</div>`:''}
+  <p class="note">Quanto mais caro o prêmio, mais XP ele custa. Ao trocar, o XP sai do seu saldo, mas sua posição no ranking da semana não muda. O dono confirma e entrega.</p>`;
+}
+function podium(rows){
+  return `<div class="podium">${[1,0,2].map(i=>{const r=rows[i];return r?`<div class="pd p${i+1}${r.id===S.eu.id?' me':''}"><span class="av" style="background:${esc(r.cor)}">${esc(r.nome[0])}</span><b>${esc(r.nome)}</b><span class="pxp">${nf(r.xp)} XP</span><div class="blk">${i+1}º</div></div>`:'<div></div>'}).join('')}</div>`;
+}
+function rank(){
+  const rows=S.ranking,mn=S.campMin||0,max=Math.max(1,mn*1.12,...rows.map(r=>r.xp)),c=S.campeao,top=rows[0],bar=S.eu.funcao==='barbeiro',eu=rows.find(r=>r.id===S.eu.id);
+  return `<section class="band"><div class="saldo"><span>Ranking da semana<small class="wkr">${esc(S.semana.de)} a ${esc(S.semana.ate)} · zera toda segunda</small></span></div>${rows.length?podium(rows):''}</section>
+  ${S.eu.funcao==='recepcao'?'<p class="lead">O prêmio da recepção é a meta da semana, no Início. Aqui você acompanha o ranking dos barbeiros.</p>':''}
+  <div class="champ">${TROPHY}<span>Quem terminar a semana em 1º${mn?`, com pelo menos <b>${nf(mn)} XP</b>,`:''} escolhe <b>1 lanche da cesta de graça</b>.${mn?`<small class="minl">${top&&top.xp>=mn?`${esc(top.nome)} já passou do mínimo.`:`Ninguém chegou aos ${nf(mn)} XP ainda${top&&top.xp>0?`. ${esc(top.nome)} lidera e faltam ${nf(mn-top.xp)}`:''}.`}${bar&&eu&&eu.xp<mn&&(!top||top.id!==eu.id||top.xp<mn)?` Você: faltam <b>${nf(mn-eu.xp)} XP</b>.`:''}</small>`:''}<small>${c?'Semana passada: '+c.nomes.map(esc).join(' e ')+(c.nomes.length>1?' empataram':' ficou em 1º')+' com '+nf(c.xp)+' XP'+(c.ganhou?'.':', abaixo do mínimo. Ninguém ganhou o lanche.'):'Semana passada ninguém pontuou.'}</small></span></div>
+  ${rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===S.eu.id?'me':''}"><span class="pos">${i+1}º</span><span class="av" style="background:${esc(r.cor)}">${esc(r.nome[0])}</span><span class="grow"><b>${esc(r.nome)}</b><span class="bar"><i style="width:${Math.max(2,Math.max(0,r.xp)/max*100)}%"></i>${mn?`<em class="mk" style="left:${mn/max*100}%" title="Mínimo ${nf(mn)} XP"></em>`:''}</span></span><span class="xp">${nf(r.xp)} XP</span></li>`).join('')}</ol>`:'<p class="empty">Nenhum barbeiro na aba Equipe.</p>'}
+  <p class="note">Conta o XP aprovado nesta semana, já com as penalidades. Trocar na cesta não tira ninguém de posição.${mn?' A marca na barra é o mínimo para o prêmio.':''}</p>`;
+}
+function apr(){
+  const p=S.pendentes,par=(S.equipe||[]).filter(x=>x.parado>=PARADO);
+  return `<section class="band saldo"><span>Para aprovar<small class="wkr">${p.length?'Aprove antes de fechar a barbearia: o XP entra no mesmo dia.':'Tudo em dia por aqui'}</small></span><b>${p.length}</b></section>
+  ${pushBox()}${par.length?`<div class="stopbox" role="status"><b>Parou de lançar</b>${par.map(x=>`<button class="lnk" data-a="whoT" data-id="${esc(x.id)}">${esc(x.nome)}: ${x.parado} dias sem lançar nada ›</button>`).join('')}<small>Vale uma conversa rápida para entender o que travou.</small></div>`:''}
+  ${p.length?`<ul class="list">${p.map(e=>`<li class="row apr"><span class="av" style="background:${esc(e.cor)}">${esc(e.nome[0])}</span><span class="grow"><b>${esc(e.nome)}</b> · ${esc(e.desc)}<small>${esc(e.quando)} · ${e.gratis?'grátis':xps(e)+' XP'}</small></span><div class="two"><button class="btn sm ghost" data-a="no" data-id="${esc(e.id)}">Recusar</button><button class="btn sm" data-a="ok" data-id="${esc(e.id)}">Aprovar</button></div></li>`).join('')}</ul>
+  <div class="sendbar"><button class="btn wide" data-a="all">Aprovar todos (${p.length})</button></div>`:'<p class="empty">Nada esperando aprovação.</p>'}`;
+}
+function team(){
+  const x=who&&S.equipe.find(p=>p.id===who);
+  if(x)return person(x);
+  who='';
+  return `<section class="band saldo"><span>Equipe<small class="wkr">Toque em alguém para ver o extrato, tirar XP ou desfazer um lançamento.</small></span></section>
+  <div class="team">${S.equipe.map(x=>`<button class="tm" data-a="who" data-id="${esc(x.id)}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span class="grow"><b>${esc(x.nome)}</b><small>${x.acoesHoje} ${x.acoesHoje===1?'ação':'ações'} hoje · ${x.missoesHoje} de ${x.missoesTotal} missões${x.meta?` · meta ${x.meta.n} de ${x.meta.alvo}`:''}${x.pend?` · ${x.pend} para aprovar`:''}${x.parado>=PARADO?`<span class="stop">Sem lançar há ${x.parado} dias</span>`:''}</small></span><span class="tmr"><b>${nf(x.saldo)} XP</b>${x.seq?`<small>${FL}${x.seq} ${x.seq===1?'dia':'dias'}</small>`:`<small style="color:var(--mut);font-weight:500">semana ${nf(x.semana)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><p class="ver">Versão do app: ${VERSAO}</p>`;
+}
+const pensDe=x=>(S.penalidades||[]).filter(k=>k.para==='todos'||k.para===x.funcao);
+function penFalta(x){
+  if(!pen.id)return 'Escolha o motivo';
+  if(pen.id==='outro'){if(pen.mot.trim().length<3)return 'Escreva o motivo';if(!(pen.xp>0))return 'Escolha quanto tirar'}
+  else{const k=pensDe(x).find(k=>k.id===pen.id);if(!k)return 'Escolha o motivo';if(k.cliente&&pen.cli.trim().length<2)return 'Escreva o nome do cliente'}
+  return '';
+}
+function penXp(x){if(pen.id==='outro')return pen.xp||0;const k=pensDe(x).find(k=>k.id===pen.id);return k?k.xp:0}
+function penLabel(x){const f=penFalta(x);return f||(conf==='pen'?'Confirmar: tirar '+nf(penXp(x))+' XP':'Tirar '+nf(penXp(x))+' XP de '+x.nome)}
+function zapMsg(x,d){
+  const l=['Oi '+x.nome+', você perdeu '+nf(d.xp)+' XP no XP do Xê.','Motivo: '+d.nome];
+  if(d.cli)l.push('Cliente: '+d.cli);
+  l.push('Quando: '+d.quando);
+  if(d.obs)l.push('Obs.: '+d.obs);
+  l.push('O aviso também aparece no app.');
+  return 'https://wa.me/'+(x.zap||'')+'?text='+encodeURIComponent(l.join('\n'));
+}
+function person(x){
+  if(!pen)pen=novaPen();
+  const ks=pensDe(x),k=ks.find(k=>k.id===pen.id),c=conf==='pen',f=penFalta(x),u=x.ultimos||[];
+  const row=(id,nome,xp)=>`<li><button class="pk${pen.id===id?' on':''}" data-a="pk" data-id="${esc(id)}" aria-pressed="${pen.id===id}"><span class="rd" aria-hidden="true"></span><span class="grow">${esc(nome)}</span><span class="xp neg">${xp}</span></button></li>`;
+  return `<section class="band"><button class="back" data-a="who" data-id="">‹ Equipe</button><div class="saldo"><span class="who2"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span><b>${esc(x.nome)}</b><small class="wkr">${x.funcao==='recepcao'?'Recepção':'Barbeiro'} · semana ${nf(x.semana)} XP${x.seq?` · sequência de ${x.seq} ${x.seq===1?'dia':'dias'}`:''}</small></span></span><b>${nf(x.saldo)} XP</b></div></section>
+  ${zap&&zap.who===x.id?`<div class="zap" role="status"><p><b>${esc(zap.txt)}</b></p><p>${esc(x.nome)} vai ver o aviso quando abrir o app. Para avisar agora, mande no WhatsApp:</p><a class="btn wa" href="${esc(zap.link)}" target="_blank" rel="noopener">Avisar ${esc(x.nome)} no WhatsApp</a>${x.zap?'':'<p class="note">Sem número na planilha: o WhatsApp vai pedir para escolher o contato. Coloque o número na aba Equipe, coluna WhatsApp.</p>'}</div>`:''}
+  <h3 class="sh" style="margin-top:8px">Tirar XP</h3>
+  <p class="lead">Sai do saldo e do ranking da semana. ${esc(x.nome)} recebe um aviso no app com o motivo.</p>
+  <ul class="list">${ks.map(k=>row(k.id,k.nome,'-'+nf(k.xp))).join('')}${row('outro','Outro motivo','?')}</ul>
+  ${pen.id?`<div class="pf">
+    ${pen.id==='outro'?`<div><label class="lab" for="pen-mot">Motivo</label><input id="pen-mot" class="txt" maxlength="60" autocomplete="off" placeholder="Ex.: deixou o cliente esperando" value="${esc(pen.mot)}"></div>
+    <div><span class="lab">Quanto XP tirar</span><div class="amts">${[5,10,20,30,50].map(v=>`<button class="chip${pen.xp===v?' on':''}" data-a="amt" data-d="${v}">${v}</button>`).join('')}<input id="pen-xp" class="cin" inputmode="numeric" placeholder="Outro" aria-label="Outro valor de XP" value="${[5,10,20,30,50].includes(pen.xp)||!pen.xp?'':pen.xp}"></div></div>`:''}
+    <div><label class="lab" for="pen-cli">Cliente${k&&k.cliente?'':' (se foi com cliente)'}</label><input id="pen-cli" class="txt" maxlength="60" autocomplete="off" placeholder="Nome do cliente" value="${esc(pen.cli)}"></div>
+    <div><label class="lab" for="pen-qd">Quando aconteceu</label><input id="pen-qd" class="txt" type="datetime-local" value="${esc(pen.qd)}"></div>
+    <div><label class="lab" for="pen-obs">Observação (opcional)</label><input id="pen-obs" class="txt" maxlength="100" autocomplete="off" placeholder="O que aconteceu" value="${esc(pen.obs)}"></div>
+  </div>`:''}
+  <div style="margin-top:12px"><button class="btn wide${c?' warn':''}" id="pen-go" data-a="pen" ${f?'disabled':''}>${esc(penLabel(x))}</button>${c?'<p class="note" role="status" style="text-align:center">Toque de novo no botão vermelho para confirmar.</p>':''}</div>
+  <h3 class="sh">Extrato e desfazer</h3>
+  <p class="lead">Aprovou algo errado? Toque em Desfazer e o XP daquele lançamento deixa de contar.</p>
+  ${u.length?`<ul class="list">${u.map(e=>`<li class="row"><span class="grow">${esc(e.desc)}<small>${esc(e.quando)}${e.visto===true?' · já viu o aviso':e.visto===false&&e.st==='aprovado'?' · ainda não viu o aviso':''}</small></span><span class="xp${e.xp<0?' neg':''}">${xps(e)}</span>${e.st==='desfeito'?TAG.desfeito:e.desfazer?`<button class="btn sm ${conf==='u'+e.id?'warn':'ghost'}" data-a="undo" data-id="${esc(e.id)}">${conf==='u'+e.id?'Confirmar':'Desfazer'}</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Nada aprovado ainda.</p>'}
+  <p class="note">As penalidades e quanto cada uma tira ficam na aba Ações da planilha (Tipo penalidade). Troca já entregue não se desfaz por aqui: ajuste na planilha.</p>`;
+}
+function rel(){
+  const R=(S.rel||[])[relW];
+  const seg=`<div class="seg" role="group" aria-label="Semana do relatório">${['Esta semana','Semana passada'].map((n,i)=>`<button data-a="relw" data-d="${i}" aria-pressed="${relW===i}">${n}</button>`).join('')}</div>`;
+  if(!R)return `<section class="band"><div class="saldo"><span>Relatório</span></div>${seg}</section><p class="empty">Sem dados.</p>`;
+  const ps=R.pessoas.slice().sort((a,b)=>b.xp-a.xp),bs=ps.filter(p=>p.funcao==='barbeiro'),top=bs[0];
+  const soma=f=>ps.reduce((s,p)=>s+f(p),0),nA=p=>Object.keys(p.acoes).reduce((s,k)=>s+p.acoes[k],0);
+  const tot=soma(p=>p.xp),acs=soma(nA),metas=soma(p=>p.metasDias),penN=soma(p=>p.penN),penXp=soma(p=>p.penXp);
+  const emp=top&&bs.filter(p=>p.xp===top.xp);
+  const head=!top||top.xp<=0?'Ninguém pontuou ainda':emp.length>1?emp.map(p=>p.nome).join(' e ')+(relW?' empataram':' empatados')+' com '+nf(top.xp)+' XP':top.nome+(relW?' venceu':' lidera')+' com '+nf(top.xp)+' XP';
+  const mx=Math.max(1,...R.porDia),best=R.porDia.indexOf(Math.max(...R.porDia)),dd=S.dobro?S.dobro.idx:-1,hj=relW?-1:hojeIdx();
+  const nome=id=>{const a=R.acoes.find(a=>a.id===id);return (a?a.nome:id).replace(/\s*\(.*\)\s*$/,'')};
+  return `<section class="band"><div class="saldo"><span>Relatório<small class="wkr">${esc(R.de)} a ${esc(R.ate)}${relW?'':' · até agora'}</small></span></div>${seg}<p class="rh">${esc(head)}</p></section>
+  <div class="tiles"><div class="tile"><b>${nf(tot)}</b><span>XP da equipe</span></div><div class="tile"><b>${nf(acs)}</b><span>ações aprovadas</span></div><div class="tile"><b>${nf(metas)}</b><span>${metas===1?'dia':'dias'} com todas as missões</span></div><div class="tile${penN?' neg':''}"><b>${penN?nf(penXp)+' XP':'0'}</b><span>${penN?penN+(penN===1?' penalidade':' penalidades'):'penalidades'}</span></div></div>
+  <section class="box"><h3 class="boxh">XP por dia<span>XP aprovado ganho no dia</span></h3>
+    <div class="days">${R.porDia.map((v,i)=>`<div class="dc${i===dd?' dd':''}${i===hj?' hj':''}"><em>${v?nf(v):''}</em><i style="height:${v?Math.max(4,v/mx*110):3}px"></i><span>${DN[i]}${i===dd?' 2×':''}</span></div>`).join('')}</div>
+    <p class="fnd">${R.porDia[best]>0?`Melhor dia: <b>${DL[best]}</b> com ${nf(R.porDia[best])} XP.`:'Ainda sem XP aprovado nesta semana.'}${dd>=0&&R.porDia[best]>0?` ${cap(DL[dd])} em dobro: <b>${nf(R.porDia[dd])} XP</b>.`:''}</p></section>
+  <h3 class="sh">Por pessoa</h3>
+  ${ps.map(p=>{const pos=bs.indexOf(p)+1,ts=Object.keys(p.acoes).sort((a,b)=>p.acoes[b]-p.acoes[a]);return `<article class="box rp"><div class="rph"><span class="av" style="background:${esc(p.cor)}">${esc(p.nome[0])}</span><span class="grow"><b>${esc(p.nome)}</b><small>${p.funcao==='recepcao'?'Recepção':pos+'º lugar entre os barbeiros'}</small></span><span class="rpx${p.xp<0?' neg':''}">${nf(p.xp)} XP</span></div>
+    <span class="bar"><i style="width:${Math.max(2,Math.max(0,p.xp)/Math.max(1,ps[0].xp)*100)}%"></i></span>
+    ${p.meta?`<p class="fnd">Meta da semana: <b>${nf(p.meta.n)} de ${nf(p.meta.alvo)}</b>${p.meta.n>=p.meta.alvo?' · bateu a meta':''}</p>`:''}
+    <dl class="kv"><div><dt>Missões completas</dt><dd>${p.metasDias} ${p.metasDias===1?'dia':'dias'}</dd></div><div><dt>Ações aprovadas</dt><dd>${nf(nA(p))}</dd></div><div><dt>Penalidades</dt><dd class="${p.penN?'neg':''}">${p.penN?p.penN+' · '+nf(p.penXp)+' XP':'Nenhuma'}</dd></div><div><dt>Trocas na cesta</dt><dd>${p.trocas?p.trocas+' · '+(p.gasto?nf(p.gasto)+' XP':'grátis'):'Nenhuma'}</dd></div></dl>
+    ${ts.length?`<div class="tops">${ts.map(id=>`<span class="tchip"><b>${p.acoes[id]}×</b> ${esc(nome(id))}</span>`).join('')}</div>`:''}</article>`}).join('')}
+  <p class="note">Conta só o que você aprovou. Trocas tiram do saldo, mas não do XP da semana.</p>`;
+}
+function notice(){
+  const a=S&&S.eu.funcao!=='dono'&&S.avisos||[];
+  if(!a.length)return '';
+  const tot=-a.reduce((s,e)=>s+e.xp,0);
+  return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="ovt"><div class="ovb"><h2 id="ovt">Você perdeu ${nf(tot)} XP</h2><p>O dono registrou ${a.length===1?'isto':'estes pontos'}:</p>
+  <ul>${a.map(e=>`<li><span>${esc(e.desc)}</span><b class="xp neg">${nf(e.xp)}</b></li>`).join('')}</ul>
+  <p style="margin-top:12px">Ficou com dúvida? Fale com o dono.</p><button class="btn wide" data-a="seen">Entendi</button></div></div>`;
+}
+function stock(){
+  const row=i=>`<li class="row stk"><span class="mini">${ico(i.id)}</span><span class="grow"><b>${esc(i.nome)}</b><small>${nf(i.preco)} XP · ${i.fixo?'preço fixo':'custo R$ '+brl(i.custo)}</small></span>${i.estoque===null?'<span class="tag no">Sem estoque</span>':`<div class="step"><button data-a="stock" data-id="${esc(i.id)}" data-d="-1" aria-label="Diminuir estoque de ${esc(i.nome)}">−</button><output>${i.estoque}</output><button data-a="stock" data-id="${esc(i.id)}" data-d="1" aria-label="Aumentar estoque de ${esc(i.nome)}">+</button></div>`}</li>`;
+  const fim=S.itens.filter(i=>i.estoque!==null&&i.estoque<=0).length;
+  return `<section class="band saldo"><span>Cesta<small class="wkr">Quantos de cada item tem. Preço em XP = custo em reais × ${nf(S.taxa)}.</small></span>${fim?`<span class="x2c">${fim} ${fim===1?'esgotado':'esgotados'}</span>`:''}</section>
+  <h3 class="sh" style="margin-top:8px">Lanches</h3><ul class="list">${S.itens.filter(i=>i.grupo==='lanche').map(row).join('')}</ul>
+  <h3 class="sh">Prêmios grandes</h3><ul class="list">${S.itens.filter(i=>i.grupo==='grande').map(row).join('')}</ul>
+  <p class="note">Quando você aprova uma troca, o estoque baixa sozinho. Para mudar custos, preços, a taxa, as ações, os PINs ou acrescentar prêmios e pessoas, edite a planilha XP do Xê.</p>`;
+}
+function render(){
+  document.body.classList.toggle('in',!!S);
+  if(!S){$('appbar').hidden=$('tabs').hidden=true;$('scr').innerHTML=login();lastView='login';return}
+  $('appbar').hidden=$('tabs').hidden=false;
+  const me=S.eu,own=me.funcao==='dono';
+  const d=new Date(),date=d.toLocaleDateString('pt-BR',{weekday:'long'}).split('-')[0].replace(/^./,c=>c.toUpperCase())+', '+d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+  $('appbar').innerHTML=`<span class="av" style="${avs(me)}">${esc(me.nome[0])}</span><span class="who"><b>${own?'Painel do dono':me.funcao==='recepcao'?esc(me.nome):'Olá, '+esc(me.nome)}</b><small>${date}</small></span>${own?'':`<span class="apx">${COIN}${nf(S.saldo)}</span>`}<button class="ib" data-a="refresh" aria-label="Atualizar">${REFRESH}</button><button class="out" data-a="logout">Sair</button>`;
+  const TB=own?[['apr','Aprovar','check'],['team','Equipe','team'],['stock','Cesta','basket'],['rel','Relatório','chart']]:[['home','Início','home'],['lanc','Lançar','plus'],['cesta','Cesta','basket'],['rank','Ranking','trophy']];
+  if(!TB.some(t=>t[0]===tab))tab=TB[0][0];
+  const np=own?S.pendentes.length:0;
+  $('tabs').innerHTML=TB.map(([id,n,ic])=>`<button class="tab" data-a="tab" data-id="${id}" ${tab===id?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg>${n}${id==='apr'&&np?`<span class="badge">${np}</span>`:''}</button>`).join('');
+  const V={home,lanc,cesta,rank,apr,team,stock,rel};
+  $('scr').innerHTML=V[tab]()+notice();
+  if(lastView!==me.id+tab){window.scrollTo(0,0);lastView=me.id+tab}
+}
+
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-a]');if(!t||t.disabled)return;
+  const a=t.dataset.a,id=t.dataset.id,d=+t.dataset.d||0;
+  if(a==='retry'){loadErr='';boot();return}
+  if(a==='pick'){L={sel:id,pin:'',err:'',wait:false};render();return}
+  if(a==='key'){key(id);return}
+  if(busy)return;
+  if(a==='tab'){tab=id;conf='';who='';render();return}
+  if(a==='relw'){relW=d;render();return}
+  if(a==='push'){ativarPush();return}
+  if(a==='whoT'){tab='team';who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
+  if(a==='who'){who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
+  if(a==='pk'){pen.id=id;conf='';render();const f=document.querySelector('.pf')||$('pen-go');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='amt'){pen.xp=d;conf='';render();return}
+  if(a==='seen'){run('visto');return}
+  if(a==='pen'){
+    const x=S.equipe.find(p=>p.id===who);if(!x||penFalta(x))return;
+    if(conf!=='pen'){conf='pen';clearTimeout(confT);confT=setTimeout(()=>{if(conf==='pen'){conf='';render()}},10000);render();const g=$('pen-go');if(g)g.scrollIntoView({behavior:'smooth',block:'center'});return}
+    conf='';
+    const k=pensDe(x).find(k=>k.id===pen.id),m=pen.qd.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    const hj=agora().slice(0,10),quando=m?((m[1]+'-'+m[2]+'-'+m[3])===hj?'hoje':m[3]+'/'+m[2])+' às '+m[4]+':'+m[5]:'hoje';
+    const dd={xp:penXp(x),nome:pen.id==='outro'?pen.mot.trim():k.nome,cli:pen.cli.trim(),obs:pen.obs.trim(),quando};
+    if(await run('tirar',{pessoa:x.id,pen:pen.id,xp:pen.xp,motivo:pen.mot,cliente:pen.cli,quando:pen.qd,obs:pen.obs})){zap={who:x.id,link:zapMsg(x,dd),txt:'Tirado '+nf(dd.xp)+' XP de '+x.nome+': '+dd.nome};pen=novaPen();render();window.scrollTo(0,0)}
+    return}
+  if(a==='undo'){
+    const k='u'+id;
+    if(conf!==k){conf=k;clearTimeout(confT);confT=setTimeout(()=>{if(conf===k){conf='';render()}},5000);render();return}
+    conf='';run('desfazer',id);return}
+  if(a==='refresh'){refresh(false);return}
+  if(a==='logout'){const old=T;keep(null);S=null;tab='';draft={};L={sel:'',pin:'',err:'',wait:false};toast('Você saiu');if(old)call('sair',old).catch(()=>{});if(!P)loadPeople();else render();return}
+  if(a==='dq'){const s=S.acoes.find(x=>x.id===id);draft[id]=Math.max(0,Math.min(s?capOf(s):50,(draft[id]||0)+d));render();return}
+  if(a==='send'){const q={...draft};if(await run('lancar',q)){draft={};render()}return}
+  if(a==='miss'){run('missao',id);return}
+  if(a==='redeem'||a==='free'){
+    if(conf!==id){conf=id;clearTimeout(confT);confT=setTimeout(()=>{conf='';render()},4000);render();return}
+    conf='';run(a==='free'?'premio':'trocar',id);return}
+  if(a==='cancel'){run('cancelar',id);return}
+  if(a==='ok'){run('aprovar',[id]);return}
+  if(a==='no'){run('recusar',id);return}
+  if(a==='all'){run('aprovar',S.pendentes.map(e=>e.id));return}
+  if(a==='stock'){run('estoque',id,d);return}
+});
+function penInput(ev){
+  const t=ev.target;if(!pen||!t.id||t.id.indexOf('pen-')!==0||t.id==='pen-go')return;
+  if(t.id==='pen-xp')pen.xp=Math.min(500,parseInt(t.value.replace(/\D/g,''),10)||0);
+  else if(t.id==='pen-mot')pen.mot=t.value;
+  else if(t.id==='pen-cli')pen.cli=t.value;
+  else if(t.id==='pen-obs')pen.obs=t.value;
+  else if(t.id==='pen-qd')pen.qd=t.value;
+  if(conf==='pen')conf='';
+  const x=S&&S.equipe.find(p=>p.id===who),b=$('pen-go');if(!x||!b)return;
+  b.disabled=!!penFalta(x);b.textContent=penLabel(x);b.classList.remove('warn');
+  if(t.id==='pen-xp')document.querySelectorAll('.amts .chip').forEach(c=>c.classList.toggle('on',+c.dataset.d===pen.xp));
+}
+document.addEventListener('input',penInput);
+document.addEventListener('change',penInput);
+document.addEventListener('keydown',ev=>{
+  if(S||!L.sel||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(/^[0-9]$/.test(ev.key))key(ev.key);else if(ev.key==='Backspace')key('del');else if(ev.key==='Escape'){L={sel:'',pin:'',err:'',wait:false};render()}else return;
+  ev.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!typing())refresh(true)});
+setInterval(()=>{if(!document.hidden&&S&&!typing())refresh(true)},60000);
+render();boot();
+}
+</script>
+</body>
+</html>
