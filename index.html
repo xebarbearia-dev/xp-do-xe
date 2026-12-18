@@ -248,7 +248,8 @@ body.in .scr{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
 .stopbox .lnk{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}
 .stopbox small{display:block;color:var(--mut);margin-top:2px}
 .push{border:2px solid var(--brand)}
-.com .comh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.com .comh b{font:700 16px/1.3 Rubik,sans-serif}
+.gday{font-size:12px;font-weight:700;color:var(--mut)}.glist{list-style:none;margin:10px 0 6px;padding:0}.glist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.glist li span{font-size:14px}.glist small{display:block;color:var(--mut);font-size:12px}.glist b{color:#15803d;white-space:nowrap}
+.com .comh,.gan .comh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.com .comh b{font:700 16px/1.3 Rubik,sans-serif}
 .ctag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.ctag.ok{background:#dcfce7;color:#166534}.ctag.bad{background:#fee2e2;color:#991b1b}
 .cval b{font:800 26px/1.1 Rubik,sans-serif}.cval span{color:var(--mut);font-size:14px}
 .cbar{position:relative;height:14px;border-radius:99px;background:var(--soft);margin:12px 0 38px}.cbar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),#22c55e)}
@@ -314,6 +315,10 @@ body.busy .busybar{opacity:1}
 .ovb .btn{margin-top:16px}
 @media(max-width:370px){.pad{grid-template-columns:repeat(3,66px);gap:12px 18px}.pad button{width:66px;height:66px}.apx{display:none}}
 @media(prefers-reduced-motion:reduce){.pole i,.busybar,.dots.err i{animation:none}.pole i,.toast,.btn{transition:none}}
+.lvl .bar,.duel .bar,.ass .bar{display:block;height:10px;border-radius:6px;background:#e9edf5;overflow:hidden;margin:8px 0}.lvl .bar i,.duel .bar i,.ass .bar i{display:block;height:100%;background:linear-gradient(90deg,#f5b400,#ff8a00);border-radius:6px}
+.ass .bar.big{height:14px}.meds{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:10px 0 6px}.med{display:flex;flex-direction:column;align-items:center;text-align:center;opacity:.35;filter:grayscale(1)}.med.on{opacity:1;filter:none}.med i{font-style:normal;font-size:26px}.med small{font-size:11px;line-height:1.2}
+.dl{display:grid;grid-template-columns:auto 72px 1fr 36px;align-items:center;gap:8px;margin:6px 0}.duel .dl{grid-template-columns:72px 1fr 44px}.dl b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dl .bar{margin:0}.dl em{font-style:normal;font-weight:700;text-align:right}.dl.me b{color:#1747c4}.dl .av{width:26px;height:26px;font-size:13px}
+.mural .qi{font-size:20px;background:none}.item.lock{opacity:.6}
 </style>
 </head>
 <body>
@@ -384,7 +389,7 @@ const ROLE={barbeiro:'Barbeiro',recepcao:'Recepção',dono:'Aprovações, equipe
 const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],DL=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 const avs=x=>x.funcao==='dono'?'background:#0f1a3a;color:#fff':'background:'+x.cor;
 const has=i=>i.estoque===null||i.estoque>0;
-const xps=e=>e.gratis?'grátis':(e.xp>0?'+':'')+nf(e.xp);
+const xps=e=>e.tipo==='conquista'&&!e.xp?'🏅':e.gratis?'grátis':(e.xp>0?'+':'')+nf(e.xp);
 const PWA=window.XPXE_PWA||null;
 const call=(fn,...a)=>PWA?fetch(PWA.api,{method:'POST',body:JSON.stringify({fn,a}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'})
   .then(r=>{if(!r.ok)throw new Error('Sem conexão com o servidor ('+r.status+').');return r.json()})
@@ -429,6 +434,14 @@ function comBox(c,titulo){
   <ul class="cinfo">${ok?'':`<li>Faltam <b>${rs(c.falta)}</b>${c.porDia?` · precisa de <b>${rs(c.porDia)} por dia</b>`:''}</li>`}${c.proj?`<li>Se continuar assim: <b>${rs(c.proj)}</b> no mês</li>`:''}</ul>
   ${c.atualizado?`<small class="cup">Números do AppBarber, atualizados em ${esc(c.atualizado)}</small>`:''}</section>`;
 }
+const rs2=n=>'R$ '+Number(n||0).toFixed(2).replace('.',',');
+function ganhosBox(){
+  const g=S.ganhos;if(!g)return '';
+  return `<section class="box com gan"><div class="comh"><b>Meus ganhos</b><span class="gday">${esc(g.dia)}</span></div>
+  <div class="cval"><b>${rs2(g.totalDia)}</b> <span>de comissão${g.atend?` · ${g.atend} ${g.atend===1?'atendimento':'atendimentos'}`:''}</span></div>
+  ${g.itens.length?`<ul class="glist">${g.itens.map(i=>`<li><span>${esc(i.item)}${i.cliente?`<small>${esc(i.cliente)}</small>`:''}</span><b>+${rs2(i.com)}</b></li>`).join('')}</ul>`:''}
+  <small class="cup">No mês: <b>${rs2(g.mes)}</b> de comissão em ${g.vendasMes} ${g.vendasMes===1?'venda':'vendas'} (AppBarber)</small></section>`;
+}
 function recBanner(){
   const r=S.recado;if(!r||S.eu.funcao==='dono')return '';
   return `<section class="box rec"><b>📣 Recado do Xê</b><p>${esc(r.texto)}</p><small>${esc(r.quando)}</small></section>`;
@@ -442,6 +455,49 @@ function recBox(){
   <textarea id="rec-txt" rows="3" maxlength="200" placeholder="Ex.: Amanhã tem 4 vagas às 12h, bora encaixar!">${esc(rec.txt)}</textarea>
   <button class="btn wide" id="rec-go" data-a="rec"${ok?'':' disabled'}>${rec.para==='eu'?'Enviar teste para mim':'Enviar recado'}</button>
   ${u?`<small class="recu">Último recado (${esc(u.quando)}): ${esc(u.texto)}</small>`:''}</section>`;
+}
+function itdBox(){
+  const l=(S.acoesTodas||[]).filter(a=>a.id!=='vender'),cur=S.itemDia&&S.itemDia.id;
+  if(!l.length)return '';
+  return `<section class="box recb"><b>Item do dia em dobro ⚡</b><p>Escolha uma ação para valer o dobro de XP hoje. A equipe recebe o aviso na hora.</p>
+  <div class="chips" role="group" aria-label="Item do dia">${l.map(a=>`<button class="chip${cur===a.id?' on':''}" data-a="itd" data-id="${esc(a.id)}" aria-pressed="${cur===a.id}">${esc(a.nome.replace(/\s*\(.*\)\s*$/,''))}</button>`).join('')}${cur?'<button class="chip" data-a="itd" data-id="">Desligar</button>':''}</div>
+  ${cur?`<small class="recu">Hoje: ${esc(S.itemDia.nome)} vale o dobro.</small>`:''}</section>`;
+}
+function nivelBox(){
+  const n=S.nivel;if(!n)return '';
+  const pct=n.prox?Math.max(3,Math.min(100,(n.xp-n.de)/(n.prox.alvo-n.de)*100)):100,md=S.medalhas||[],ok=md.filter(m=>m.ok).length;
+  return `<section class="box lvl"><div class="seqh"><span>${n.emoji} Nível ${esc(n.nome)}</span><span class="metan">${nf(n.xp)} XP no mês</span></div>
+  <span class="bar"><i style="width:${pct}%"></i></span>
+  <p>${n.prox?`Faltam <b>${nf(n.prox.falta)} XP</b> para o ${n.prox.emoji} ${esc(n.prox.nome)}.`:'Você chegou no nível mais alto do mês! 💎'}</p>
+  ${md.length?`<div class="meds" aria-label="Medalhas: ${ok} de ${md.length}">${md.map(m=>`<span class="med${m.ok?' on':''}" title="${esc(m.nome)}: ${esc(m.desc)}"><i>${m.emoji}</i><small>${esc(m.nome)}</small></span>`).join('')}</div><small>${ok} de ${md.length} medalhas. O nível zera todo mês; as medalhas ficam.</small>`:''}</section>`;
+}
+function dueloBox(){
+  const d=S.duelo;if(!d)return '';
+  const vs=d.vs,top=Math.max(d.eu,...vs.map(v=>v.xp)),ganha=d.eu>=top&&d.eu>0&&vs.every(v=>v.xp<d.eu);
+  const mx=Math.max(1,top);
+  const lin=(n,x,me)=>`<div class="dl${me?' me':''}"><b>${esc(n)}</b><span class="bar"><i style="width:${Math.max(2,Math.max(0,x)/mx*100)}%"></i></span><em>${nf(x)}</em></div>`;
+  return `<section class="box duel"><div class="seqh"><span>⚔️ Duelo da semana</span><span class="metan">+${nf(d.premio)} XP</span></div>
+  ${lin('Você',d.eu,1)}${vs.map(v=>lin(v.nome,v.xp,0)).join('')}
+  <p>${ganha?'Você está na frente! Segura até domingo.':top===0?'Ninguém pontuou ainda. Quem fizer mais XP até domingo ganha.':`Faltam <b>${nf(top-d.eu+1)} XP</b> para passar na frente.`}</p><small>Duplas sorteadas toda segunda. O prêmio entra na segunda seguinte.</small></section>`;
+}
+function muralBox(){
+  const m=S.mural||[];if(!m.length)return '';
+  return `<h3 class="sh">Mural de conquistas</h3><ul class="list mural">${m.map(x=>`<li class="row"><span class="qi">${x.emoji}</span><span class="grow"><b>${esc(x.nome)}</b> ${esc(x.txt)}<small>${esc(x.dia)}</small></span></li>`).join('')}</ul>`;
+}
+function assinBox(){
+  const a=S.assin;if(!a||!a.por.length)return '';
+  const mx=Math.max(1,...a.por.map(x=>x.n)),pct=a.meta?Math.min(100,a.total/a.meta*100):0;
+  return `<section class="box ass"><h3 class="boxh">Assinaturas vendidas em ${esc(a.mes)}<span>${nf(a.total)}${a.meta?' de '+nf(a.meta):''}</span></h3>
+  ${a.meta?`<span class="bar big"><i style="width:${Math.max(2,pct)}%"></i></span><p class="fnd">${a.total>=a.meta?'Meta da equipe batida! 🎉':`Faltam <b>${nf(a.meta-a.total)}</b> para a meta da equipe no mês.`}</p>`:''}
+  ${a.por.map(x=>`<div class="dl${x.id===S.eu.id?' me':''}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><b>${esc(x.nome)}</b><span class="bar"><i style="width:${x.n?Math.max(4,x.n/mx*100):0}%"></i></span><em>${x.n}</em></div>`).join('')}</section>`;
+}
+function desafioBox(){
+  const d=S.desafio;if(!d||!d.por.length)return '';
+  const top=d.por[0],me=d.por.find(x=>x.id===S.eu.id);
+  return `<section class="box ass"><h3 class="boxh">🥇 Desafio da semana<span>+${nf(d.premio)} XP</span></h3>
+  <p class="fnd">Quem mais fizer <b>${esc(d.nome.replace(/\s*\(.*\)\s*$/,''))}</b> até domingo ganha +${nf(d.premio)} XP.</p>
+  ${d.por.map(x=>`<div class="dl${x.id===S.eu.id?' me':''}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><b>${esc(x.nome)}</b><span class="bar"><i style="width:${top.n?Math.max(x.n?4:0,x.n/top.n*100):0}%"></i></span><em>${x.n}</em></div>`).join('')}
+  ${me&&top.n>0&&me.n<top.n?`<p class="fnd">Você: faltam <b>${top.n-me.n+1}</b> para ficar em 1º.</p>`:''}</section>`;
 }
 const errMsg=e=>String(e&&e.message||e||'Algo deu errado.').replace(/^(Error|Exception|ScriptError):\s*/,'');
 let T=null,S=null,P=null,L={sel:'',pin:'',err:'',wait:false},tab='',draft={},busy=false,tt=0,loadErr='',conf='',confT=0,lastView='',who='',pen=null,zap=null,relW=0;
@@ -482,7 +538,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='18/12',PARADO=3;
+const VERSAO='18/12b',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -516,9 +572,9 @@ function hist(l){
 }
 function x2(){
   const d=S.dobro;if(!d||d.idx<0)return '';
-  if(d.hoje)return `<div class="x2 on"><span class="x2b">2×</span><span><b>Hoje é ${esc(d.dia)} em dobro</b><small>Toda ação lançada hoje vale o dobro de XP. Missões e bônus seguem iguais.</small></span></div>`;
+  if(d.hoje)return `<div class="x2 on"><span class="x2b">2×</span><span><b>Hoje é ${esc(d.hojeNome)} em dobro</b><small>Toda ação lançada hoje vale o dobro de XP. Missões e bônus seguem iguais.</small></span></div>`;
   const n=(d.idx-hojeIdx()+7)%7;
-  return `<div class="x2"><span class="x2b">2×</span><span><b>${esc(cap(d.dia))} é dia de XP em dobro</b><small>${n===1?'É amanhã':'Faltam '+n+' dias'}. Toda ação lançada nesse dia vale o dobro.</small></span></div>`;
+  return `<div class="x2"><span class="x2b">2×</span><span><b>${esc(cap(d.dia))} ${d.idxs&&d.idxs.length>1?'são dias':'é dia'} de XP em dobro</b><small>${n===1?'É amanhã':'Faltam '+n+' dias'}. Toda ação lançada nesse dia vale o dobro.</small></span></div>`;
 }
 function seqBox(){
   const q=S.seq;if(!q||!q.meta)return '';
@@ -544,25 +600,29 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}${comBox(S.comissao)}
-  ${pushBox()}${metaBox()}${S.dobro&&S.dobro.hoje?x2():''}${seqBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}${comBox(S.comissao)}${ganhosBox()}
+  ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
   ${ms.length?`<h3 class="sh">Missões de hoje <span>${done} de ${ms.length}</span></h3>
   <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
     ${S.bonus>0?`<li class="row bonus"><span class="qi gold">${S.bonusHoje?CHECK:STAR}</span><span class="grow">Bônus: fazer as ${ms.length} missões<small>+${S.bonus} XP e conta para a sequência</small></span>${S.bonusHoje?'<span class="tag ok">Ganho</span>':`<span class="tag no">${done} de ${ms.length}</span>`}</li>`:''}</ul>`:''}
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
+  ${nivelBox()}${muralBox()}
   <h3 class="sh">Últimos lançamentos</h3>${hist(S.meus.slice(0,8))}`;
 }
 const capOf=s=>s.max?Math.max(0,s.max-(s.hoje||0)):50;
 function lanc(){
-  const k=S.dobro&&S.dobro.hoje?2:1,tot=S.acoes.reduce((a,s)=>a+(draft[s.id]||0)*s.xp*k,0);
+  const k=S.dobro&&S.dobro.hoje?2:1,kk=s=>k>1||(S.itemDia&&S.itemDia.id===s.id)?2:1,tot=S.acoes.reduce((a,s)=>a+(draft[s.id]||0)*s.xp*kk(s),0);
   return `<section class="band saldo"><span>Lançar XP<small class="wkr">Marque o que você fez hoje. O XP entra quando o dono aprovar.</small></span>${k>1?'<span class="x2c">2× hoje</span>':''}</section>
   <ul class="list acts">${S.acoes.map(s=>{const q=draft[s.id]||0,c=capOf(s),lim=s.max?(c<=0?' · limite de hoje atingido':` · máx. ${s.max} por dia${s.hoje?`, já lançou ${s.hoje}`:''}`):'';
-    return `<li class="row"><span class="qi">${si(s.id)}</span><span class="grow">${esc(s.nome)}<small>${k>1?`<s>+${s.xp}</s> +${s.xp*k} XP cada`:`+${s.xp} XP cada`}${lim}${s.obs?' · '+esc(s.obs):''}</small></span><div class="step"><button data-a="dq" data-id="${esc(s.id)}" data-d="-1" aria-label="Menos ${esc(s.nome)}" ${q?'':'disabled'}>−</button><output>${q}</output><button data-a="dq" data-id="${esc(s.id)}" data-d="1" aria-label="Mais ${esc(s.nome)}" ${q<c?'':'disabled'}>+</button></div></li>`}).join('')}</ul>
+    return `<li class="row"><span class="qi">${si(s.id)}</span><span class="grow">${esc(s.nome)}<small>${kk(s)>1?`<s>+${s.xp}</s> +${s.xp*2} XP cada${k===1?' · item do dia ⚡':''}`:`+${s.xp} XP cada`}${lim}${s.obs?' · '+esc(s.obs):''}</small></span><div class="step"><button data-a="dq" data-id="${esc(s.id)}" data-d="-1" aria-label="Menos ${esc(s.nome)}" ${q?'':'disabled'}>−</button><output>${q}</output><button data-a="dq" data-id="${esc(s.id)}" data-d="1" aria-label="Mais ${esc(s.nome)}" ${q<c?'':'disabled'}>+</button></div></li>`}).join('')}</ul>
   <div class="sendbar"><button class="btn wide" data-a="send" ${tot?'':'disabled'}>${tot?`Enviar para aprovação · +${nf(tot)} XP`:'Escolha o que lançar'}</button></div>
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:14px">${x2()}</div>`:''}
   <h3 class="sh">Enviados hoje</h3>${hist(S.meus.filter(e=>e.hoje))}`;
 }
+const NVS=['Bronze','Prata','Ouro','Diamante'],NV_OK=n=>NVS.indexOf(S.nivel.nome)>=NVS.indexOf(n);
 function card(i){
+  const lk=i.nivel&&S.nivel&&!NV_OK(i.nivel);
+  if(lk)return `<div class="item lock"><div class="ico">${ico(i.id)}</div><b>${esc(i.nome)}</b><span class="cost">${COIN}${nf(i.preco)} XP</span><small>🔒 Só no nível ${esc(i.nivel)}</small><div class="go"><button class="btn sm" disabled>Chegue no ${esc(i.nivel)}</button></div></div>`;
   const av=S.disponivel,ok=av>=i.preco&&has(i),fr=S.voucher&&i.grupo==='lanche',c=conf===i.id;
   const b=fr?`<button class="btn sm${c?' conf':''}" data-a="free" data-id="${esc(i.id)}" ${has(i)?'':'disabled'}>${!has(i)?'Esgotado':c?'Confirmar':'Pegar grátis'}</button>`
     :`<button class="btn sm${c?' conf':''}" data-a="redeem" data-id="${esc(i.id)}" ${ok?'':'disabled'}>${!has(i)?'Esgotado':!ok?'Faltam '+nf(i.preco-av)+' XP':c?'Confirmar troca':'Trocar'}</button>`;
@@ -588,6 +648,7 @@ function rank(){
   ${S.eu.funcao==='recepcao'?'<p class="lead">O prêmio da recepção é a meta da semana, no Início. Aqui você acompanha o ranking dos barbeiros.</p>':''}
   <div class="champ">${TROPHY}<span>Quem terminar a semana em 1º${mn?`, com pelo menos <b>${nf(mn)} XP</b>,`:''} escolhe <b>1 lanche da cesta de graça</b>.${mn?`<small class="minl">${top&&top.xp>=mn?`${esc(top.nome)} já passou do mínimo.`:`Ninguém chegou aos ${nf(mn)} XP ainda${top&&top.xp>0?`. ${esc(top.nome)} lidera e faltam ${nf(mn-top.xp)}`:''}.`}${bar&&eu&&eu.xp<mn&&(!top||top.id!==eu.id||top.xp<mn)?` Você: faltam <b>${nf(mn-eu.xp)} XP</b>.`:''}</small>`:''}<small>${c?'Semana passada: '+c.nomes.map(esc).join(' e ')+(c.nomes.length>1?' empataram':' ficou em 1º')+' com '+nf(c.xp)+' XP'+(c.ganhou?'.':', abaixo do mínimo. Ninguém ganhou o lanche.'):'Semana passada ninguém pontuou.'}</small></span></div>
   ${rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===S.eu.id?'me':''}"><span class="pos">${i+1}º</span><span class="av" style="background:${esc(r.cor)}">${esc(r.nome[0])}</span><span class="grow"><b>${esc(r.nome)}</b><span class="bar"><i style="width:${Math.max(2,Math.max(0,r.xp)/max*100)}%"></i>${mn?`<em class="mk" style="left:${mn/max*100}%" title="Mínimo ${nf(mn)} XP"></em>`:''}</span></span><span class="xp">${nf(r.xp)} XP</span></li>`).join('')}</ol>`:'<p class="empty">Nenhum barbeiro na aba Equipe.</p>'}
+  ${desafioBox()}${assinBox()}
   <p class="note">Conta o XP aprovado nesta semana, já com as penalidades. Trocar na cesta não tira ninguém de posição.${mn?' A marca na barra é o mínimo para o prêmio.':''}</p>`;
 }
 function apr(){
@@ -602,7 +663,7 @@ function team(){
   if(x)return person(x);
   who='';
   return `<section class="band saldo"><span>Equipe<small class="wkr">Toque em alguém para ver o extrato, tirar XP ou desfazer um lançamento.</small></span></section>
-  ${recBox()}
+  ${recBox()}${itdBox()}
   <div class="team">${S.equipe.map(x=>`<button class="tm" data-a="who" data-id="${esc(x.id)}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span class="grow"><b>${esc(x.nome)}</b>${x.cel>0?' <span class="bell" title="Notificações ativadas" aria-label="notificações ativadas">🔔</span>':' <span class="nobell">sem notificação</span>'}<small>${x.acoesHoje} ${x.acoesHoje===1?'ação':'ações'} hoje · ${x.missoesHoje} de ${x.missoesTotal} missões${x.meta?` · meta ${x.meta.n} de ${x.meta.alvo}`:''}${x.comissao?` · comissão ${x.comissao.pct}%`:''}${x.pend?` · ${x.pend} para aprovar`:''}${x.parado>=PARADO?`<span class="stop">Sem lançar há ${x.parado} dias</span>`:''}</small></span><span class="tmr"><b>${nf(x.saldo)} XP</b>${x.seq?`<small>${FL}${x.seq} ${x.seq===1?'dia':'dias'}</small>`:`<small style="color:var(--mut);font-weight:500">semana ${nf(x.semana)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><p class="ver">Versão do app: ${VERSAO}</p>`;
 }
 const pensDe=x=>(S.penalidades||[]).filter(k=>k.para==='todos'||k.para===x.funcao);
@@ -654,19 +715,20 @@ function rel(){
   const tot=soma(p=>p.xp),acs=soma(nA),metas=soma(p=>p.metasDias),penN=soma(p=>p.penN),penXp=soma(p=>p.penXp);
   const emp=top&&bs.filter(p=>p.xp===top.xp);
   const head=!top||top.xp<=0?'Ninguém pontuou ainda':emp.length>1?emp.map(p=>p.nome).join(' e ')+(relW?' empataram':' empatados')+' com '+nf(top.xp)+' XP':top.nome+(relW?' venceu':' lidera')+' com '+nf(top.xp)+' XP';
-  const mx=Math.max(1,...R.porDia),best=R.porDia.indexOf(Math.max(...R.porDia)),dd=S.dobro?S.dobro.idx:-1,hj=relW?-1:hojeIdx();
+  const mx=Math.max(1,...R.porDia),best=R.porDia.indexOf(Math.max(...R.porDia)),dds=S.dobro&&S.dobro.idxs?S.dobro.idxs:[],dd=dds.length?dds[0]:-1,hj=relW?-1:hojeIdx();
   const nome=id=>{const a=R.acoes.find(a=>a.id===id);return (a?a.nome:id).replace(/\s*\(.*\)\s*$/,'')};
   return `<section class="band"><div class="saldo"><span>Relatório<small class="wkr">${esc(R.de)} a ${esc(R.ate)}${relW?'':' · até agora'}</small></span></div>${seg}<p class="rh">${esc(head)}</p></section>
   <div class="tiles"><div class="tile"><b>${nf(tot)}</b><span>XP da equipe</span></div><div class="tile"><b>${nf(acs)}</b><span>ações aprovadas</span></div><div class="tile"><b>${nf(metas)}</b><span>${metas===1?'dia':'dias'} com todas as missões</span></div><div class="tile${penN?' neg':''}"><b>${penN?nf(penXp)+' XP':'0'}</b><span>${penN?penN+(penN===1?' penalidade':' penalidades'):'penalidades'}</span></div></div>
   <section class="box"><h3 class="boxh">XP por dia<span>XP aprovado ganho no dia</span></h3>
-    <div class="days">${R.porDia.map((v,i)=>`<div class="dc${i===dd?' dd':''}${i===hj?' hj':''}"><em>${v?nf(v):''}</em><i style="height:${v?Math.max(4,v/mx*110):3}px"></i><span>${DN[i]}${i===dd?' 2×':''}</span></div>`).join('')}</div>
-    <p class="fnd">${R.porDia[best]>0?`Melhor dia: <b>${DL[best]}</b> com ${nf(R.porDia[best])} XP.`:'Ainda sem XP aprovado nesta semana.'}${dd>=0&&R.porDia[best]>0?` ${cap(DL[dd])} em dobro: <b>${nf(R.porDia[dd])} XP</b>.`:''}</p></section>
+    <div class="days">${R.porDia.map((v,i)=>`<div class="dc${dds.indexOf(i)>=0?' dd':''}${i===hj?' hj':''}"><em>${v?nf(v):''}</em><i style="height:${v?Math.max(4,v/mx*110):3}px"></i><span>${DN[i]}${dds.indexOf(i)>=0?' 2×':''}</span></div>`).join('')}</div>
+    <p class="fnd">${R.porDia[best]>0?`Melhor dia: <b>${DL[best]}</b> com ${nf(R.porDia[best])} XP.`:'Ainda sem XP aprovado nesta semana.'}${dds.length&&R.porDia[best]>0?' '+dds.map(i=>`${cap(DL[i])} em dobro: <b>${nf(R.porDia[i])} XP</b>.`).join(' '):''}</p></section>
   <h3 class="sh">Por pessoa</h3>
   ${ps.map(p=>{const pos=bs.indexOf(p)+1,ts=Object.keys(p.acoes).sort((a,b)=>p.acoes[b]-p.acoes[a]);return `<article class="box rp"><div class="rph"><span class="av" style="background:${esc(p.cor)}">${esc(p.nome[0])}</span><span class="grow"><b>${esc(p.nome)}</b><small>${p.funcao==='recepcao'?'Recepção':pos+'º lugar entre os barbeiros'}</small></span><span class="rpx${p.xp<0?' neg':''}">${nf(p.xp)} XP</span></div>
     <span class="bar"><i style="width:${Math.max(2,Math.max(0,p.xp)/Math.max(1,ps[0].xp)*100)}%"></i></span>
     ${p.meta?`<p class="fnd">Meta da semana: <b>${nf(p.meta.n)} de ${nf(p.meta.alvo)}</b>${p.meta.n>=p.meta.alvo?' · bateu a meta':''}</p>`:''}
     <dl class="kv"><div><dt>Missões completas</dt><dd>${p.metasDias} ${p.metasDias===1?'dia':'dias'}</dd></div><div><dt>Ações aprovadas</dt><dd>${nf(nA(p))}</dd></div><div><dt>Penalidades</dt><dd class="${p.penN?'neg':''}">${p.penN?p.penN+' · '+nf(p.penXp)+' XP':'Nenhuma'}</dd></div><div><dt>Trocas na cesta</dt><dd>${p.trocas?p.trocas+' · '+(p.gasto?nf(p.gasto)+' XP':'grátis'):'Nenhuma'}</dd></div></dl>
     ${ts.length?`<div class="tops">${ts.map(id=>`<span class="tchip"><b>${p.acoes[id]}×</b> ${esc(nome(id))}</span>`).join('')}</div>`:''}</article>`}).join('')}
+  ${relW?'':assinBox()+desafioBox()+muralBox()}
   <p class="note">Conta só o que você aprovou. Trocas tiram do saldo, mas não do XP da semana.</p>`;
 }
 function notice(){
@@ -712,6 +774,7 @@ document.addEventListener('click',async ev=>{
   if(a==='relw'){relW=d;render();return}
   if(a==='push'){ativarPush();return}
   if(a==='recp'){rec.para=id;render();return}
+  if(a==='itd'){await run('itemDoDia',id);return}
   if(a==='rec'){if(rec.txt.trim().length<3)return;if(await run('recado',rec.para,rec.txt.trim())&&rec.para!=='eu'){rec.txt='';render()}return}
   if(a==='whoT'){tab='team';who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
   if(a==='who'){who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
