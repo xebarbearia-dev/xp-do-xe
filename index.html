@@ -248,6 +248,14 @@ body.in .scr{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
 .stopbox .lnk{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;min-height:40px}
 .stopbox small{display:block;color:var(--mut);margin-top:2px}
 .push{border:2px solid var(--brand)}
+.com .comh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.com .comh b{font:700 16px/1.3 Rubik,sans-serif}
+.ctag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.ctag.ok{background:#dcfce7;color:#166534}.ctag.bad{background:#fee2e2;color:#991b1b}
+.cval b{font:800 26px/1.1 Rubik,sans-serif}.cval span{color:var(--mut);font-size:14px}
+.cbar{position:relative;height:14px;border-radius:99px;background:var(--soft);margin:12px 0 38px}.cbar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),#22c55e)}
+.cmk{position:absolute;top:-3px;transform:translateX(-50%);text-align:center}.cmk>i{display:block;width:4px;height:20px;margin:0 auto;border-radius:2px;background:var(--mut);opacity:.5}.cmk.on>i{background:var(--gold);opacity:1}
+.cmk small{display:block;font-size:10.5px;line-height:1.15;color:var(--mut);white-space:nowrap;margin-top:2px}.cmk.on small{color:var(--ink);font-weight:700}
+.cmk:last-child{transform:translateX(-85%)}
+.cinfo{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6}.cup{display:block;margin-top:6px;color:var(--mut);font-size:12px}
 .rec{border-left:4px solid var(--gold,#d4a017)}.rec>b{display:block;font:700 16px/1.3 Rubik,sans-serif;margin-bottom:4px}.rec p{margin:0 0 4px;line-height:1.45}.rec small{color:var(--mut)}
 .recb>b{display:block;font:700 16px/1.3 Rubik,sans-serif;margin-bottom:2px}.recb>p{margin:0 0 10px;color:var(--mut);font-size:14px}.recb .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .recb textarea{width:100%;background:var(--card);color:var(--ink);box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;margin-bottom:10px;resize:vertical}
@@ -410,6 +418,17 @@ function testeBox(){
   if(!PWA||!S||!('Notification' in window)||Notification.permission!=='granted'||!(S.celulares>0))return '';
   return `<p class="ver"><button class="lnk" data-a="push"${pushSt==='wait'?' disabled':''}>${pushSt==='wait'?'Ativando…':'Notificação não chega? Ativar de novo neste celular'}</button></p>`;
 }
+const rs=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+function comBox(c,titulo){
+  if(!c)return '';
+  const p=Math.min(100,c.pct),ok=c.pct>=100,st=ok?['ok','Meta batida! 🏆']:c.noRitmo===null?['','']:c.noRitmo?['ok','No ritmo']:['bad','Abaixo do ritmo'];
+  const mk=(c.marcos||[]).filter(m=>m.pct<=100).map(m=>`<span class="cmk${c.pct>=m.pct?' on':''}" style="left:${m.pct}%"><i></i><small>${m.pct}%<br>+${m.xp} XP</small></span>`).join('');
+  return `<section class="box com"><div class="comh"><b>${titulo||'Minha comissão de avulso'}</b>${st[1]?`<span class="ctag ${st[0]}">${st[1]}</span>`:''}</div>
+  <div class="cval"><b>${rs(c.feito)}</b> <span>de ${rs(c.meta)} · ${c.pct}%</span></div>
+  <div class="cbar" role="img" aria-label="${c.pct}% da meta"><i style="width:${Math.max(2,p)}%"></i>${mk}</div>
+  <ul class="cinfo">${ok?'':`<li>Faltam <b>${rs(c.falta)}</b>${c.porDia?` · precisa de <b>${rs(c.porDia)} por dia</b>`:''}</li>`}${c.proj?`<li>Se continuar assim: <b>${rs(c.proj)}</b> no mês</li>`:''}</ul>
+  ${c.atualizado?`<small class="cup">Números do AppBarber, atualizados em ${esc(c.atualizado)}</small>`:''}</section>`;
+}
 function recBanner(){
   const r=S.recado;if(!r||S.eu.funcao==='dono')return '';
   return `<section class="box rec"><b>📣 Recado do Xê</b><p>${esc(r.texto)}</p><small>${esc(r.quando)}</small></section>`;
@@ -525,7 +544,7 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}${comBox(S.comissao)}
   ${pushBox()}${metaBox()}${S.dobro&&S.dobro.hoje?x2():''}${seqBox()}
   ${ms.length?`<h3 class="sh">Missões de hoje <span>${done} de ${ms.length}</span></h3>
   <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
@@ -584,7 +603,7 @@ function team(){
   who='';
   return `<section class="band saldo"><span>Equipe<small class="wkr">Toque em alguém para ver o extrato, tirar XP ou desfazer um lançamento.</small></span></section>
   ${recBox()}
-  <div class="team">${S.equipe.map(x=>`<button class="tm" data-a="who" data-id="${esc(x.id)}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span class="grow"><b>${esc(x.nome)}</b>${x.cel>0?' <span class="bell" title="Notificações ativadas" aria-label="notificações ativadas">🔔</span>':' <span class="nobell">sem notificação</span>'}<small>${x.acoesHoje} ${x.acoesHoje===1?'ação':'ações'} hoje · ${x.missoesHoje} de ${x.missoesTotal} missões${x.meta?` · meta ${x.meta.n} de ${x.meta.alvo}`:''}${x.pend?` · ${x.pend} para aprovar`:''}${x.parado>=PARADO?`<span class="stop">Sem lançar há ${x.parado} dias</span>`:''}</small></span><span class="tmr"><b>${nf(x.saldo)} XP</b>${x.seq?`<small>${FL}${x.seq} ${x.seq===1?'dia':'dias'}</small>`:`<small style="color:var(--mut);font-weight:500">semana ${nf(x.semana)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><p class="ver">Versão do app: ${VERSAO}</p>`;
+  <div class="team">${S.equipe.map(x=>`<button class="tm" data-a="who" data-id="${esc(x.id)}"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span class="grow"><b>${esc(x.nome)}</b>${x.cel>0?' <span class="bell" title="Notificações ativadas" aria-label="notificações ativadas">🔔</span>':' <span class="nobell">sem notificação</span>'}<small>${x.acoesHoje} ${x.acoesHoje===1?'ação':'ações'} hoje · ${x.missoesHoje} de ${x.missoesTotal} missões${x.meta?` · meta ${x.meta.n} de ${x.meta.alvo}`:''}${x.comissao?` · comissão ${x.comissao.pct}%`:''}${x.pend?` · ${x.pend} para aprovar`:''}${x.parado>=PARADO?`<span class="stop">Sem lançar há ${x.parado} dias</span>`:''}</small></span><span class="tmr"><b>${nf(x.saldo)} XP</b>${x.seq?`<small>${FL}${x.seq} ${x.seq===1?'dia':'dias'}</small>`:`<small style="color:var(--mut);font-weight:500">semana ${nf(x.semana)}</small>`}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div><p class="ver">Versão do app: ${VERSAO}</p>`;
 }
 const pensDe=x=>(S.penalidades||[]).filter(k=>k.para==='todos'||k.para===x.funcao);
 function penFalta(x){
@@ -609,6 +628,7 @@ function person(x){
   const row=(id,nome,xp)=>`<li><button class="pk${pen.id===id?' on':''}" data-a="pk" data-id="${esc(id)}" aria-pressed="${pen.id===id}"><span class="rd" aria-hidden="true"></span><span class="grow">${esc(nome)}</span><span class="xp neg">${xp}</span></button></li>`;
   return `<section class="band"><button class="back" data-a="who" data-id="">‹ Equipe</button><div class="saldo"><span class="who2"><span class="av" style="background:${esc(x.cor)}">${esc(x.nome[0])}</span><span><b>${esc(x.nome)}</b><small class="wkr">${x.funcao==='recepcao'?'Recepção':'Barbeiro'} · semana ${nf(x.semana)} XP${x.seq?` · sequência de ${x.seq} ${x.seq===1?'dia':'dias'}`:''}</small></span></span><b>${nf(x.saldo)} XP</b></div></section>
   ${zap&&zap.who===x.id?`<div class="zap" role="status"><p><b>${esc(zap.txt)}</b></p><p>${esc(x.nome)} vai ver o aviso quando abrir o app. Para avisar agora, mande no WhatsApp:</p><a class="btn wa" href="${esc(zap.link)}" target="_blank" rel="noopener">Avisar ${esc(x.nome)} no WhatsApp</a>${x.zap?'':'<p class="note">Sem número na planilha: o WhatsApp vai pedir para escolher o contato. Coloque o número na aba Equipe, coluna WhatsApp.</p>'}</div>`:''}
+  ${comBox(x.comissao,'Comissão de avulso de '+esc(x.nome))}
   <h3 class="sh" style="margin-top:8px">Tirar XP</h3>
   <p class="lead">Sai do saldo e do ranking da semana. ${esc(x.nome)} recebe um aviso no app com o motivo.</p>
   <ul class="list">${ks.map(k=>row(k.id,k.nome,'-'+nf(k.xp))).join('')}${row('outro','Outro motivo','?')}</ul>
