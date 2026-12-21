@@ -256,6 +256,7 @@ body.in .scr{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
 .cmk{position:absolute;top:-3px;transform:translateX(-50%);text-align:center}.cmk>i{display:block;width:4px;height:20px;margin:0 auto;border-radius:2px;background:var(--mut);opacity:.5}.cmk.on>i{background:var(--gold);opacity:1}
 .cmk small{display:block;font-size:10.5px;line-height:1.15;color:var(--mut);white-space:nowrap;margin-top:2px}.cmk.on small{color:var(--ink);font-weight:700}
 .cmk:last-child{transform:translateX(-85%)}
+.foco ul{list-style:none;margin:6px 0 0;padding:0}.fc{padding:9px 0}.fc+.fc{border-top:1px solid var(--line)}.fch{display:flex;justify-content:space-between;gap:8px;font-size:14px}.fch b{font:700 15px Rubik,sans-serif;white-space:nowrap}.fcb{display:block;height:8px;border-radius:99px;background:var(--soft);margin:6px 0 4px;overflow:hidden}.fcb>i{display:block;height:100%;border-radius:99px;background:#22c55e}.fc.mid .fcb>i{background:#f59e0b}.fc.bad .fcb>i{background:#ef4444}.fc small{color:var(--mut);font-size:12.5px}.fdica{margin:8px 0 0;font-size:13.5px;line-height:1.45}
 .cinfo{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.6}.cup{display:block;margin-top:6px;color:var(--mut);font-size:12px}
 .rec{border-left:4px solid var(--gold,#d4a017)}.rec>b{display:block;font:700 16px/1.3 Rubik,sans-serif;margin-bottom:4px}.rec p{margin:0 0 4px;line-height:1.45}.rec small{color:var(--mut)}
 .recb>b{display:block;font:700 16px/1.3 Rubik,sans-serif;margin-bottom:2px}.recb>p{margin:0 0 10px;color:var(--mut);font-size:14px}.recb .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -424,6 +425,14 @@ function testeBox(){
   return `<p class="ver"><button class="lnk" data-a="push"${pushSt==='wait'?' disabled':''}>${pushSt==='wait'?'Ativando…':'Notificação não chega? Ativar de novo neste celular'}</button></p>`;
 }
 const rs=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+function focoBox(){
+  const f=S.foco;if(!f||!f.pontos||!f.pontos.length)return '';
+  const pr=f.principal&&f.pontos.find(p=>p.id===f.principal),n=f.atras.length;
+  const val=p=>p.reais||p.retorno?p.pct+'%':nf(p.feito)+' de '+nf(p.meta);
+  return `<section class="box com foco"><div class="comh"><b>🎯 Seu foco no mês</b><span class="ctag ${n?'bad':'ok'}">${n?n+(n===1?' ponto atrás':' pontos atrás'):'Tudo no ritmo'}</span></div>
+  <ul>${f.pontos.map(p=>`<li class="fc${p.nv===2?' bad':p.nv===1?' mid':''}"><div class="fch"><span>${esc(p.nome)}</span><b>${esc(val(p))}</b></div><span class="fcb" role="img" aria-label="${esc(p.nome)}: ${p.pct}%"><i style="width:${Math.max(3,p.pct)}%"></i></span><small>${esc(p.sub||'')}</small></li>`).join('')}</ul>
+  ${pr?`<p class="fdica"><b>Dica:</b> ${esc(pr.dica)}</p>`:''}<small class="cup">Vendas do AppBarber e assinaturas aprovadas no XP. Só você vê.</small></section>`;
+}
 function comBox(c,titulo){
   if(!c)return '';
   const p=Math.min(100,c.pct),ok=c.pct>=100,st=ok?['ok','Meta batida! 🏆']:c.noRitmo===null?['','']:c.noRitmo?['ok','No ritmo']:['bad','Abaixo do ritmo'];
@@ -538,7 +547,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='18/12b',PARADO=3;
+const VERSAO='21/12',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -600,7 +609,7 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}${comBox(S.comissao)}${ganhosBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
   ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
   ${ms.length?`<h3 class="sh">Missões de hoje <span>${done} de ${ms.length}</span></h3>
   <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
