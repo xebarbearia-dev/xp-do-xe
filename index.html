@@ -592,7 +592,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12e',PARADO=3;
+const VERSAO='26/12f',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -666,7 +666,7 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${rTop?rolBox():''}${missBox()}${R&&!rTop?rolBox():''}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${R?rolBox():''}${missBox()}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
   ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
   ${nivelBox()}${muralBox()}
