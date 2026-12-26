@@ -321,6 +321,15 @@ body.busy .busybar{opacity:1}
 .mbox.fim .mbn b{color:var(--ok)}.mbar{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 4px}.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#1747c4,#22c55e)}
 .mbar em{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffbe2e 0 6px,#ffd76e 6px 12px);opacity:.8}.mbp{margin:4px 0 0;font-size:12.5px;color:var(--wait)}
 .mbox .list{margin-top:6px;box-shadow:none;background:transparent}.mbox .list .row{padding-left:2px;padding-right:2px}
+.band.hero{padding:2px 18px 16px;margin-bottom:12px}.band.hero .cl{font-size:12.5px}.band.hero .big{font-size:clamp(38px,11vw,46px);margin:0 0 2px}.band.hero .big small{font-size:14px}
+.band.hero .wkc{font-size:13px}.band.hero .rk{width:58px;height:58px;box-shadow:0 0 0 4px rgba(255,255,255,.14)}.band.hero .rk b{font-size:22px}.band.hero .rk small{font-size:10px}
+.band.hero .pills{margin-top:8px}.band.hero .nx{margin:10px 0 6px;font-size:13px}.band.hero .pole{height:13px}.band.hero .nxi{width:36px;height:36px}.band.hero .nxi svg{width:26px;height:26px}
+.rol:not(.rmin){animation:rglow 1.6s ease-in-out infinite}.rol:not(.rmin) .go{animation:rbeat 1.6s ease-in-out infinite}.rol.rmin{animation:rglow2 2.2s ease-in-out infinite}.rol.rmin .go{animation:rbeat 2.2s ease-in-out infinite}
+.rol .hl{font:800 21px/1.15 Rubik,sans-serif}.rol.rmin .hl{font-size:16px}
+@keyframes rglow{0%,100%{box-shadow:0 8px 22px rgba(11,42,125,.35),0 0 0 0 rgba(255,190,46,.7)}50%{box-shadow:0 8px 22px rgba(11,42,125,.35),0 0 0 9px rgba(255,190,46,0)}}
+@keyframes rglow2{0%,100%{box-shadow:0 0 0 0 rgba(255,190,46,.55)}50%{box-shadow:0 0 0 7px rgba(255,190,46,0)}}
+@keyframes rbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.rol,.rol .go{animation:none!important}}
 .rol{background:#0b2a7d;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px rgba(11,42,125,.35);display:flex;flex-direction:column;gap:12px}
 .rol .rt{display:flex;gap:12px;align-items:center}.rol .rw{flex:none;animation:rspin 6s linear infinite}.rol .rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rol .tg{display:flex;gap:6px;flex-wrap:wrap}.rol .tg span{border-radius:999px;padding:3px 9px;font:700 11px Inter,sans-serif;background:rgba(255,255,255,.14)}.rol .tg span.g{background:var(--gold);color:#3a2a00}
@@ -583,7 +592,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12d',PARADO=3;
+const VERSAO='26/12e',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -653,11 +662,11 @@ function home(){
   const av=S.disponivel,nx=S.itens.filter(has).sort((a,b)=>a.preco-b.preco).find(i=>i.preco>av),pct=nx?Math.min(100,Math.max(4,av/nx.preco*100)):100;
   const ms=S.missoes,done=ms.filter(m=>m.st==='aprovado').length,bar=S.eu.funcao==='barbeiro';
   const R=S.roleta,rTop=R&&(R.normal+R.dourada)>0;
-  return `${rTop?rolBox():''}<section class="band card hero"><div class="hx"><div><div class="cl">Seu saldo</div><div class="big">${nf(S.saldo)}<small>XP</small></div><div class="wkc">${nf(S.xpSemana)} XP nesta semana</div></div>
+  return `<section class="band card hero"><div class="hx"><div><div class="cl">Seu saldo</div><div class="big">${nf(S.saldo)}<small>XP</small></div><div class="wkc">${nf(S.xpSemana)} XP nesta semana</div></div>
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${missBox()}${R&&!rTop?rolBox():''}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${rTop?rolBox():''}${missBox()}${R&&!rTop?rolBox():''}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
   ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
   ${nivelBox()}${muralBox()}
@@ -825,15 +834,18 @@ function rolBox(){
   const n=R.normal+R.dourada,ms=S.missoes,done=ms.filter(m=>m.st==='aprovado').length,q=S.seq;
   const sd=q&&q.meta?(q.dias%q.meta||(q.dias>0?q.meta:0)):0;
   const gold=q&&q.meta?`<div><small>Roleta dourada: ${sd} de ${q.meta} dias</small><span class="rb"><i style="width:${Math.round(sd/q.meta*100)}%"></i></span><small>${esc(R.raro)} com 10%</small></div>`:`<div><small>Prêmio raro</small><b style="font-size:16px">${esc(R.raro)}</b></div>`;
+  const temPix=R.tab.normal.some(s=>s.k==='pix50'),fr=ms.length-done;
+  const hls=[temPix?'Tem PIX de R$ 50 te esperando 💸':'Tem '+R.raro+' te esperando 💈','O pote está em '+nf(R.pote)+' XP. Pode ser seu! 💰','Um giro pode virar PIX, '+R.raro+' ou escudo 🎰'];
+  const hl=hls[(new Date().getDate()+done)%hls.length];
   if(!n){
-    const falta=ms.length?(S.bonusHoje?'Amanhã tem mais: feche as missões de novo':`Feche as ${ms.length} missões de hoje (${done} de ${ms.length}) e ganhe 1 giro`):'Venda assinatura ou combo e ganhe 1 giro';
-    return `<section class="rol rmin" aria-label="Roleta da sorte"><span class="rw">${wheelSvg(R.tab.normal,56,false)}</span><span class="rtx"><b>Roleta da sorte</b><small>${esc(falta)}. Pote: ${nf(R.pote)} XP</small></span><button class="go" data-a="rol">Ver</button></section>`;
+    const falta=ms.length?(S.bonusHoje?'Amanhã tem giro de novo: feche as missões':fr===1?'Falta 1 missão para o seu giro!':`Faltam ${fr} missões para o seu giro`):'Venda assinatura ou combo e ganhe 1 giro';
+    return `<section class="rol rmin" aria-label="Roleta da sorte"><span class="rw">${wheelSvg(R.tab.normal,56,false)}</span><span class="rtx"><span class="hl">${esc(hl)}</span><small>${esc(falta)}. Vendeu assinatura ou combo? +1 giro.</small></span><button class="go" data-a="rol">Ver</button></section>`;
   }
-  const sub=R.dourada?(R.normal?`${R.normal} normal + ${R.dourada} na roleta dourada`:'Giro na roleta dourada: todo giro ganha'):'Pode sair até um '+R.raro;
-  return `<section class="rol" aria-label="Roleta da sorte"><div class="rt"><span class="rw">${wheelSvg(R.dourada&&!R.normal?R.tab.dourada:R.tab.normal,84,false,R.dourada&&!R.normal?'dourada':'')}</span>
-  <span class="rtx"><span class="tg"><span class="g">ROLETA DA SORTE</span><span>${R.normal?'vence 23h59':'vale 7 dias'}</span></span><b>${n===1?'Você ganhou 1 giro!':'Você tem '+n+' giros!'}</b><small>${esc(sub)}</small></span></div>
+  const sub=R.dourada?(R.normal?`${R.normal} normal + ${R.dourada} na roleta dourada (todo giro ganha)`:'Roleta dourada: todo giro ganha, Living com 10%'):(n===1?'Seu giro vence às 23h59. Não deixa passar!':'Seus giros vencem às 23h59. Não deixa passar!');
+  return `<section class="rol" aria-label="Roleta da sorte"><div class="rt"><span class="rw">${wheelSvg(R.dourada&&!R.normal?R.tab.dourada:R.tab.normal,72,false,R.dourada&&!R.normal?'dourada':'')}</span>
+  <span class="rtx"><span class="tg"><span class="g">🔥 ${n===1?'1 GIRO':n+' GIROS'} · ${R.normal?'VENCE 23H59':'VALE 7 DIAS'}</span></span><span class="hl">${esc(R.dourada&&!R.normal?'Roleta dourada liberada! 🌟':'Gire agora e concorra a um PIX de R$ 50!')}</span><small>${esc(sub)}</small></span></div>
   <div class="rg"><div class="pt"><small>Pote acumulado</small><b>${nf(R.pote)} XP</b></div>${gold}</div>
-  <button class="go" data-a="rol">Girar a roleta</button></section>`;
+  <button class="go" data-a="rol">GIRAR AGORA 🎰</button></section>`;
 }
 function rolTitle(g){
   const R=S.roleta;
