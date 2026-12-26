@@ -322,7 +322,7 @@ body.busy .busybar{opacity:1}
 .rol .rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rol .rg>div{border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.1)}.rol .rg>div.pt{background:#0f7a3d}
 .rol .rg small{font-size:11px;opacity:.9}.rol .rg b{font:800 20px Rubik,sans-serif}.rol .rb{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}.rol .rb i{display:block;height:100%;background:var(--gold)}
 .rol .go{border:0;height:52px;border-radius:16px;background:var(--gold);color:#3a2a00;font:800 18px Rubik,sans-serif;box-shadow:0 6px 0 #c98f00;cursor:pointer}.rol .go:active{transform:translateY(3px);box-shadow:0 3px 0 #c98f00}
-.rol.mini{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-width:1.5px}.rol.mini .rw{animation:none}.rol.mini .rtx b{font-size:16px}.rol.mini .go{height:40px;padding:0 14px;font-size:14px;box-shadow:0 4px 0 #c98f00;flex:none}
+.rol.rmin{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-width:1.5px}.rol.rmin .rw{animation:none}.rol.rmin .rtx b{font-size:16px}.rol.rmin .go{height:40px;padding:0 14px;font-size:14px;box-shadow:0 4px 0 #c98f00;flex:none}
 body.rolon{overflow:hidden}#rolx{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(circle at 50% 30%,#1d55d8 0%,#0b2a7d 70%);color:#fff;-webkit-overflow-scrolling:touch}
 #rolx.gold{background:radial-gradient(circle at 50% 30%,#fff1c2 0%,#f3c544 60%,#d79a00 100%);color:#3a2a00}
 .rx{max-width:440px;margin:0 auto;min-height:100%;padding:calc(14px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -812,7 +812,7 @@ function rolBox(){
   const gold=q&&q.meta?`<div><small>Roleta dourada: ${sd} de ${q.meta} dias</small><span class="rb"><i style="width:${Math.round(sd/q.meta*100)}%"></i></span><small>${esc(R.raro)} com 10%</small></div>`:`<div><small>Prêmio raro</small><b style="font-size:16px">${esc(R.raro)}</b></div>`;
   if(!n){
     const falta=ms.length?(S.bonusHoje?'Amanhã tem mais: feche as missões de novo':`Feche as ${ms.length} missões de hoje (${done} de ${ms.length}) e ganhe 1 giro`):'Venda assinatura ou combo e ganhe 1 giro';
-    return `<section class="rol mini" aria-label="Roleta da sorte"><span class="rw">${wheelSvg(R.tab.normal,56,false)}</span><span class="rtx"><b>Roleta da sorte</b><small>${esc(falta)}. Pote: ${nf(R.pote)} XP</small></span><button class="go" data-a="rol">Ver</button></section>`;
+    return `<section class="rol rmin" aria-label="Roleta da sorte"><span class="rw">${wheelSvg(R.tab.normal,56,false)}</span><span class="rtx"><b>Roleta da sorte</b><small>${esc(falta)}. Pote: ${nf(R.pote)} XP</small></span><button class="go" data-a="rol">Ver</button></section>`;
   }
   const sub=R.dourada?(R.normal?`${R.normal} normal + ${R.dourada} na roleta dourada`:'Giro na roleta dourada: todo giro ganha'):'Pode sair até um '+R.raro;
   return `<section class="rol" aria-label="Roleta da sorte"><div class="rt"><span class="rw">${wheelSvg(R.dourada&&!R.normal?R.tab.dourada:R.tab.normal,84,false,R.dourada&&!R.normal?'dourada':'')}</span>
