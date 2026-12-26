@@ -8,7 +8,8 @@ self.addEventListener('push', e => {
   const n = j.notification || j.data || {};
   const link = (j.fcmOptions && j.fcmOptions.link) || (j.data && j.data.link) || './';
   e.waitUntil(self.registration.showNotification(n.title || 'XP do Xê', {
-    body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {link: link}
+    body: n.body || '', icon: 'icon-192.png', badge: 'icon-192.png', data: {link: link},
+    ...(j.data && j.data.forte ? {vibrate: [500, 150, 500, 150, 500], requireInteraction: true, tag: 'alerta', renotify: true} : {})
   }));
 });
 self.addEventListener('notificationclick', e => {

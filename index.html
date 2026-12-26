@@ -335,6 +335,10 @@ body.busy .busybar{opacity:1}
 @keyframes rglow2{0%,100%{box-shadow:0 0 0 0 rgba(255,190,46,.55)}50%{box-shadow:0 0 0 7px rgba(255,190,46,0)}}
 @keyframes rbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.rol .go,.rol.rmin .rw svg{animation:none!important}.rol.rmin,.rol:not(.rmin){animation:rglow2 1.3s ease-in-out infinite!important}}
+.alerta{background:#c8102e;color:#fff;border-radius:20px;padding:14px 16px;margin:0 0 12px;animation:alpulse 1s ease-in-out infinite}.alerta b{font:800 19px/1.2 Rubik,sans-serif;display:block}.alerta p{margin:6px 0 4px;font-size:15px;font-weight:600}.alerta small{opacity:.85;font-size:12px}
+@keyframes alpulse{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.8)}50%{box-shadow:0 0 0 12px rgba(200,16,46,0)}}
+.albox{background:#fff1f2;border:2px solid #c8102e;border-radius:20px;padding:14px;margin-bottom:12px}.albox>b{font:800 17px Rubik,sans-serif;color:#9f0d24}.albox p{margin:4px 0 10px;font-size:13px;color:var(--mut)}
+.albts{display:grid;gap:8px}.albt{min-height:52px;border:0;border-radius:14px;background:#c8102e;color:#fff;font:800 16px Rubik,sans-serif;cursor:pointer}.albt.on{background:#7a0a1c;animation:alpulse .8s ease-in-out infinite}
 .rol{background:#0b2a7d;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px rgba(11,42,125,.35);display:flex;flex-direction:column;gap:12px}
 .rol .rt{display:flex;gap:12px;align-items:center}.rol .rw{flex:none;animation:rspin 6s linear infinite}.rol .rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rol .tg{display:flex;gap:6px;flex-wrap:wrap}.rol .tg span{border-radius:999px;padding:3px 9px;font:700 11px Inter,sans-serif;background:rgba(255,255,255,.14)}.rol .tg span.g{background:var(--gold);color:#3a2a00}
@@ -501,6 +505,18 @@ function ganhosBox(){
   ${g.itens.length?`<ul class="glist">${g.itens.map(i=>`<li><span>${esc(i.item)}${i.cliente?`<small>${esc(i.cliente)}</small>`:''}</span><b>+${rs2(i.com)}</b></li>`).join('')}</ul>`:''}
   <small class="cup">No mês: <b>${rs2(g.mes)}</b> de comissão em ${g.vendasMes} ${g.vendasMes===1?'venda':'vendas'} (AppBarber)</small></section>`;
 }
+function alertaBanner(){
+  const a=S.alerta;if(!a||S.eu.funcao==='dono')return '';
+  return `<section class="alerta" role="alert"><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><small>Alerta do Xê às ${esc(a.quando)}</small></section>`;
+}
+let alc='';
+const ALP=[['resenha','🗣️ Muita resenha'],['cliente','🙋 Cliente esperando'],['celular','📵 Guardar o celular']];
+function alertaBox(){
+  const a=S.alerta;
+  return `<section class="albox"><b>🚨 Alerta rápido para a equipe</b><p>Chega na hora no celular de todos e fica em vermelho no app por 15 minutos. Toque duas vezes para enviar.</p>
+  <div class="albts">${ALP.map(([id,n])=>`<button class="albt${alc===id?' on':''}" data-a="alerta" data-id="${id}">${alc===id?'Toque de novo para enviar':n}</button>`).join('')}</div>
+  ${a?`<small class="recu">Último alerta às ${esc(a.quando)}: ${esc(a.titulo.replace('🚨 ',''))}</small>`:''}</section>`;
+}
 function recBanner(){
   const r=S.recado;if(!r||S.eu.funcao==='dono')return '';
   return `<section class="box rec"><b>📣 Recado do Xê</b><p>${esc(r.texto)}</p><small>${esc(r.quando)}</small></section>`;
@@ -597,7 +613,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12g',PARADO=3;
+const VERSAO='26/12h',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -671,7 +687,7 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${R?rolBox():''}${missBox()}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${alertaBanner()}${R?rolBox():''}${missBox()}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
   ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
   ${nivelBox()}${muralBox()}
@@ -722,7 +738,7 @@ function rank(){
 function apr(){
   const p=S.pendentes,par=(S.equipe||[]).filter(x=>x.parado>=PARADO);
   return `<section class="band saldo"><span>Para aprovar<small class="wkr">${p.length?'Aprove antes de fechar a barbearia: o XP entra no mesmo dia.':'Tudo em dia por aqui'}</small></span><b>${p.length}</b></section>
-  ${pushBox()}${par.length?`<div class="stopbox" role="status"><b>Parou de lançar</b>${par.map(x=>`<button class="lnk" data-a="whoT" data-id="${esc(x.id)}">${esc(x.nome)}: ${x.parado} dias sem lançar nada ›</button>`).join('')}<small>Vale uma conversa rápida para entender o que travou.</small></div>`:''}
+  ${alertaBox()}${pushBox()}${par.length?`<div class="stopbox" role="status"><b>Parou de lançar</b>${par.map(x=>`<button class="lnk" data-a="whoT" data-id="${esc(x.id)}">${esc(x.nome)}: ${x.parado} dias sem lançar nada ›</button>`).join('')}<small>Vale uma conversa rápida para entender o que travou.</small></div>`:''}
   ${p.length?`<ul class="list">${p.map(e=>`<li class="row apr"><span class="av" style="background:${esc(e.cor)}">${esc(e.nome[0])}</span><span class="grow"><b>${esc(e.nome)}</b> · ${esc(e.desc)}<small>${esc(e.quando)} · ${e.gratis?'grátis':xps(e)+' XP'}</small></span><div class="two"><button class="btn sm ghost" data-a="no" data-id="${esc(e.id)}">Recusar</button><button class="btn sm" data-a="ok" data-id="${esc(e.id)}">Aprovar</button></div></li>`).join('')}</ul>
   <div class="sendbar"><button class="btn wide" data-a="all">Aprovar todos (${p.length})</button></div>`:'<p class="empty">Nada esperando aprovação.</p>'}`;
 }
@@ -948,6 +964,7 @@ document.addEventListener('click',async ev=>{
   if(a==='rolmore'){rol.res=null;rolDraw();return}
   if(a==='rolx'){if(rol.spin)return;rol.open=false;rolDraw();render();return}
   if(a==='rolcesta'){rol.open=false;rolDraw();tab='cesta';render();return}
+  if(a==='alerta'){if(alc!==id){alc=id;render();clearTimeout(window.__alt);window.__alt=setTimeout(()=>{alc='';render()},5000);return}alc='';clearTimeout(window.__alt);await run('alerta',id);return}
   if(a==='rec'){if(rec.txt.trim().length<3)return;if(await run('recado',rec.para,rec.txt.trim())&&rec.para!=='eu'){rec.txt='';render()}return}
   if(a==='whoT'){tab='team';who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
   if(a==='who'){who=id;pen=novaPen();conf='';render();window.scrollTo(0,0);return}
