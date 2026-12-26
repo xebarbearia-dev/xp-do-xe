@@ -315,6 +315,12 @@ body.busy .busybar{opacity:1}
 .ovb p{margin:0;color:var(--mut);font-size:15px}
 .ovb .btn{margin-top:16px}
 @media(max-width:370px){.pad{grid-template-columns:repeat(3,66px);gap:12px 18px}.pad button{width:66px;height:66px}.apx{display:none}}
+.mbox{background:var(--card);border:2px solid var(--brand);border-radius:22px;padding:14px 14px 6px;margin-bottom:12px;box-shadow:0 8px 22px rgba(23,71,196,.16)}
+.mbox.fim{border-color:var(--ok)}.mbh{display:flex;justify-content:space-between;align-items:center;gap:10px}.mbh>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mbh b{font:800 20px Rubik,sans-serif}.mbh small{font-size:13px;color:var(--mut);line-height:1.35}.mbn{font:700 15px Rubik,sans-serif;color:var(--mut);flex:none}.mbn b{font:800 30px Rubik,sans-serif;color:var(--bt)}
+.mbox.fim .mbn b{color:var(--ok)}.mbar{position:relative;height:12px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 4px}.mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#1747c4,#22c55e)}
+.mbar em{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffbe2e 0 6px,#ffd76e 6px 12px);opacity:.8}.mbp{margin:4px 0 0;font-size:12.5px;color:var(--wait)}
+.mbox .list{margin-top:6px;box-shadow:none;background:transparent}.mbox .list .row{padding-left:2px;padding-right:2px}
 .rol{background:#0b2a7d;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px rgba(11,42,125,.35);display:flex;flex-direction:column;gap:12px}
 .rol .rt{display:flex;gap:12px;align-items:center}.rol .rw{flex:none;animation:rspin 6s linear infinite}.rol .rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rol .tg{display:flex;gap:6px;flex-wrap:wrap}.rol .tg span{border-radius:999px;padding:3px 9px;font:700 11px Inter,sans-serif;background:rgba(255,255,255,.14)}.rol .tg span.g{background:var(--gold);color:#3a2a00}
@@ -577,7 +583,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12c',PARADO=3;
+const VERSAO='26/12d',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -632,6 +638,17 @@ function metaBox(){
   <p>${m.ganhou?`Meta batida! Você ganhou <b>+${nf(m.bonus)} XP</b>.`:ok?'Meta batida nesta semana!':`${f===1?'Falta 1':'Faltam '+f} nesta semana para ganhar <b>+${nf(m.bonus)} XP</b>.`}</p>
   <small>${m.itens.length>1?'Contam':'Conta'}: ${m.itens.map(s=>esc(s.replace(/\s*\(.*\)\s*$/,''))).join(' · ')}.${m.pend?` ${m.pend} aguardando aprovação.`:''} Zera toda segunda.</small></section>`;
 }
+function missBox(){
+  const ms=S.missoes;if(!ms.length)return '';
+  const done=ms.filter(m=>m.st==='aprovado').length,pend=ms.filter(m=>m.st==='pendente').length,R=S.roleta;
+  const pct=Math.round(done/ms.length*100),fim=S.bonusHoje;
+  const premio=(S.bonus>0?'+'+nf(S.bonus)+' XP':'')+(R?(S.bonus>0?' e ':'')+'1 giro na roleta 🎰':'');
+  return `<section class="mbox${fim?' fim':''}" aria-label="Missões de hoje"><div class="mbh"><span><b>Missões de hoje</b><small>${fim?'Todas feitas! Bônus ganho.':`Feche as ${ms.length} e ganhe ${premio}`}</small></span><span class="mbn"><b>${done}</b>/${ms.length}</span></div>
+  <div class="mbar" role="img" aria-label="${done} de ${ms.length} missões aprovadas"><i style="width:${Math.max(done?6:0,pct)}%"></i>${pend?`<em style="left:${pct}%;width:${Math.round(pend/ms.length*100)}%"></em>`:''}</div>
+  ${pend?`<p class="mbp">${pend} ${pend===1?'missão esperando':'missões esperando'} a aprovação do dono</p>`:''}
+  <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
+    ${S.bonus>0?`<li class="row bonus"><span class="qi gold">${S.bonusHoje?CHECK:STAR}</span><span class="grow">Bônus: fazer as ${ms.length} missões<small>+${S.bonus} XP e conta para a sequência</small></span>${S.bonusHoje?'<span class="tag ok">Ganho</span>':`<span class="tag no">${done} de ${ms.length}</span>`}</li>`:''}</ul></section>`;
+}
 function home(){
   const av=S.disponivel,nx=S.itens.filter(has).sort((a,b)=>a.preco-b.preco).find(i=>i.preco>av),pct=nx?Math.min(100,Math.max(4,av/nx.preco*100)):100;
   const ms=S.missoes,done=ms.filter(m=>m.st==='aprovado').length,bar=S.eu.funcao==='barbeiro';
@@ -640,11 +657,8 @@ function home(){
     ${bar&&S.posicao?`<div class="rk" aria-label="${S.posicao}º lugar no ranking"><b>${S.posicao}º</b><small>lugar</small></div>`:''}</div>
     ${S.aguardando||S.voucher?`<div class="pills">${S.aguardando?`<span class="pill">+${nf(S.aguardando)} XP aguardando aprovação</span>`:''}${S.voucher?`<span class="pill gold">${VTXT[S.voucherMotivo]||VTXT.campeao}</span>`:''}</div>`:''}
     <div class="nx"><span>${nx?`Próximo prêmio: <b>${esc(nx.nome)}</b>`:'Dá para trocar qualquer prêmio da cesta'}</span><span>${nx?`faltam ${nf(nx.preco-av)} XP`:''}</span></div>
-    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${R&&!rTop?rolBox():''}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
+    <div class="polew"><div class="pole" role="img" aria-label="Progresso até o próximo prêmio"><i style="width:${pct}%"></i></div>${nx?`<span class="nxi">${ico(nx.id)}</span>`:''}</div></section>${missBox()}${R&&!rTop?rolBox():''}${recBanner()}${comBox(S.comissao)}${focoBox()}${ganhosBox()}
   ${pushBox()}${metaBox()}${dueloBox()}${S.dobro&&S.dobro.hoje?x2():''}${S.itemDia&&!(S.dobro&&S.dobro.hoje)&&S.acoes.some(a=>a.id===S.itemDia.id)?`<div class="x2 on"><span class="x2b">2×</span><span><b>Item do dia: ${esc(S.itemDia.nome)}</b><small>Hoje essa ação vale o dobro de XP.</small></span></div>`:''}${seqBox()}
-  ${ms.length?`<h3 class="sh">Missões de hoje <span>${done} de ${ms.length}</span></h3>
-  <ul class="list quests">${ms.map(m=>{const ok=m.st==='aprovado',pe=m.st==='pendente';return `<li class="row"><span class="qi${ok?' ok':pe?' pend':''}">${ok?CHECK:si(m.id)}</span><span class="grow">${esc(m.nome)}<small>+${m.xp} XP</small></span>${ok?'<span class="tag ok">Aprovada</span>':pe?TAG.pendente:`<button class="btn sm" data-a="miss" data-id="${esc(m.id)}">${m.st==='recusado'||m.st==='desfeito'?'Refazer':'Feito'}</button>`}</li>`}).join('')}
-    ${S.bonus>0?`<li class="row bonus"><span class="qi gold">${S.bonusHoje?CHECK:STAR}</span><span class="grow">Bônus: fazer as ${ms.length} missões<small>+${S.bonus} XP e conta para a sequência</small></span>${S.bonusHoje?'<span class="tag ok">Ganho</span>':`<span class="tag no">${done} de ${ms.length}</span>`}</li>`:''}</ul>`:''}
   ${S.dobro&&!S.dobro.hoje?`<div style="margin-top:12px">${x2()}</div>`:''}
   ${nivelBox()}${muralBox()}
   <h3 class="sh">Últimos lançamentos</h3>${hist(S.meus.slice(0,8))}`;
@@ -794,13 +808,14 @@ function wheelSvg(tab,size,big,kind){
   const n=tab.length,st=360/n,c=size/2,r=c-6,gold=kind==='dourada',rad=d=>d*Math.PI/180;let o='';
   tab.forEach((s,i)=>{
     const a0=rad(-90-st/2+st*i),a1=rad(-90+st/2+st*i);let bg,fg;
-    if(s.k==='raro'){bg=gold?'#1139a6':'#ffbe2e';fg=gold?'#ffbe2e':'#3a2a00'}
+    if(s.k==='raro'||s.k==='pix50'){bg=gold?'#1139a6':'#ffbe2e';fg=gold?'#ffbe2e':'#3a2a00'}
+    else if(s.k==='pix10'){bg='#c8102e';fg='#fff'}
     else if(s.k==='pote'){bg='#0f7a3d';fg='#fff'}
     else if(gold){bg=i%2?'#ffbe2e':'#fff4d6';fg='#3a2a00'}
     else{bg=['#1747c4','#dfe7fb','#1139a6','#dfe7fb'][i%4];fg=i%2?'#1139a6':'#fff'}
     o+=`<path d="M${c} ${c} L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)} A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)} Z" fill="${bg}" stroke="#fff" stroke-width="2"/>`;
-    if(big){const ang=-90+st*i,tr=r*.66,tx=c+tr*Math.cos(rad(ang)),ty=c+tr*Math.sin(rad(ang)),fs=s.a.length<=4?15:11;
-      o+=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${ang+90})"><text text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${esc(s.a)}</text><text text-anchor="middle" y="12" font-family="Inter,sans-serif" font-weight="600" font-size="8.5" fill="${fg}">${esc(s.b)}</text></g>`}
+    if(big){const ang=-90+st*i,tr=r*.6,tx=c+tr*Math.cos(rad(ang)),ty=c+tr*Math.sin(rad(ang)),fs=n>12?(s.a.length>6?9.5:11):(s.a.length>6?11:13);
+      const ra=Math.cos(rad(ang))<-0.01?ang+180:ang;o+=`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${ra})"><text text-anchor="middle" dominant-baseline="central" font-family="Rubik,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${esc(s.a)}</text></g>`}
   });
   const ring=gold?'#1139a6':'#ffbe2e';
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${o}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${ring}" stroke-width="5"/><circle cx="${c}" cy="${c}" r="${(size*.09).toFixed(1)}" fill="#fff" stroke="${ring}" stroke-width="4"/></svg>`;
@@ -824,18 +839,23 @@ function rolTitle(g){
   const R=S.roleta;
   return ({quase:['Quase!','Não foi dessa vez. O pote subiu e amanhã tem mais.'],lanche:['Lanche grátis!',`Escolha na Cesta um lanche de até ${nf(R.lancheMax)} XP. Vale 7 dias.`],
     dobro:['Próxima ação em dobro!','A próxima ação que o dono aprovar vale o dobro de XP.'],pote:['POTE! +'+nf(g.xp)+' XP','Você levou o pote acumulado. A equipe toda ficou sabendo.'],
-    raro:['Você ganhou: '+g.premio+'!','Prêmio raro! O dono vai te entregar. A equipe toda ficou sabendo.']}[g.k])||['+'+nf(g.xp)+' XP!',g.garantido?'Barra da sorte cheia: prêmio garantido. Já entrou no seu saldo.':'Já entrou no seu saldo.'];
+    raro:['Você ganhou: '+g.nome+'!','Prêmio raro! O dono vai te entregar. A equipe toda ficou sabendo.'],
+    pix10:['PIX DE R$ 10!','O dono vai te mandar o Pix. A equipe toda ficou sabendo.'],pix50:['PIX DE R$ 50!!','Prêmio super raro! O dono vai te mandar o Pix.'],
+    almoco:['Almoço pago!','Seu almoço (até R$ 25) é por conta da barbearia. Combine com o dono.'],sair30:['Sair 30 min mais cedo!','Combine o dia com o dono. Ele confirma no app.'],
+    pomada:['Pomada ou óleo!','Escolha com o dono. Ele confirma no app na entrega.'],playlist:['A playlist é sua!','Hoje você escolhe o som da barbearia.'],
+    escudo:['Escudo! 🛡️','A próxima penalidade que você levar não tira XP (menos "lançou XP do que não fez").'],giro:['+1 giro!','Gire de novo agora. Vale até 23h59.'],
+    diadobro:['Dia em dobro!','Toda ação que você lançar hoje, a partir de agora, vale o dobro de XP.']}[g.k])||['+'+nf(g.xp)+' XP!',g.garantido?'Barra da sorte cheia: prêmio garantido. Já entrou no seu saldo.':'Já entrou no seu saldo.'];
 }
 function rolDraw(){
   const R=S&&S.roleta;if(!rol.open||!R){RX.hidden=true;document.body.classList.remove('rolon');return}
   if(!R[rol.kind]&&R[rol.kind==='normal'?'dourada':'normal']&&!rol.res)rol.kind=rol.kind==='normal'?'dourada':'normal';
   const k=rol.kind,gold=k==='dourada',tab=R.tab[k],n=R[k],tot=R.normal+R.dourada,g=rol.res;
   RX.className=gold?'gold':'';RX.hidden=false;document.body.classList.add('rolon');
-  const leg=tab.map(s=>`<li class="${s.k==='raro'?'raro':s.k==='pote'?'pote':''}"><span>${esc({x10:'+10 XP',x20:'+20 XP',x50:'+50 XP',x100:'+100 XP',x200:'+200 XP',quase:'Quase!',lanche:'Lanche grátis',dobro:'Próx. ação em dobro',pote:'Pote (jackpot)',raro:R.raro+' (raro)'}[s.k]||s.a)}</span><b>${s.p}%</b></li>`).join('');
+  const leg=tab.slice().sort((a,b)=>b.p-a.p).map(s=>`<li class="${s.k==='raro'||s.k==='pix50'?'raro':s.k==='pote'?'pote':''}"><span>${esc(s.nome||s.a)}</span><b>${String(s.p).replace('.',',')}%</b></li>`).join('');
   const bar=!gold&&R.garantia>0?`<div class="rxs"><div class="l"><span>Barra da sorte: ${Math.min(R.azar,R.garantia)} de ${R.garantia}</span><span>cheia = prêmio garantido</span></div><div class="bs" style="grid-template-columns:repeat(${R.garantia},minmax(0,1fr))">${Array.from({length:R.garantia},(_,i)=>`<i class="${i<R.azar?'on':''}"></i>`).join('')}</div></div>`:'';
   let res='';
   if(g){const [a,b]=rolTitle(g),more=tot>0;
-    res=`<div class="rxres ${esc(g.k)}" role="status">${ROLETA_BIG.includes(g.k)?'<span class="tg">'+(g.k==='raro'?'PRÊMIO RARO':g.k==='pote'?'JACKPOT':'PRÊMIO GRANDE')+'</span>':''}<b>${esc(a)}</b><small>${esc(b)}</small><div class="bt">${g.k==='lanche'?'<button class="p" data-a="rolcesta">Ir para a Cesta</button>':more?'<button class="p" data-a="rolmore">Girar de novo</button>':''}<button data-a="rolx">Fechar</button></div></div>`}
+    res=`<div class="rxres ${esc(g.k==='pix50'?'raro':g.k)}" role="status">${ROLETA_BIG.includes(g.k)?'<span class="tg">'+(g.k==='raro'||g.k==='pix50'?'PRÊMIO RARO':g.k==='pote'?'JACKPOT':'PRÊMIO GRANDE')+'</span>':''}<b>${esc(a)}</b><small>${esc(b)}</small><div class="bt">${g.k==='lanche'?'<button class="p" data-a="rolcesta">Ir para a Cesta</button>':more?'<button class="p" data-a="rolmore">Girar de novo</button>':''}<button data-a="rolx">Fechar</button></div></div>`}
   RX.innerHTML=`<div class="rx" role="dialog" aria-modal="true" aria-label="${gold?'Roleta dourada':'Roleta da sorte'}">
   <div class="rxh"><button class="rxb" data-a="rolx">‹ Voltar</button><b>${gold?'Roleta dourada':'Roleta da sorte'}</b><span class="rxn">${tot===1?'1 giro':tot+' giros'}</span></div>
   ${R.normal&&R.dourada&&!rol.spin?`<div class="rxk" role="group" aria-label="Qual roleta"><button data-a="rolk" data-id="normal" aria-pressed="${!gold}">Normal (${R.normal})</button><button data-a="rolk" data-id="dourada" aria-pressed="${gold}">Dourada (${R.dourada})</button></div>`:''}
@@ -843,13 +863,13 @@ function rolDraw(){
   <div class="rxw"><svg class="ptr" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 3 L31 3 L17 31 Z" fill="${gold?'#1139a6':'#ffbe2e'}" stroke="#fff" stroke-width="2"/></svg><div class="rxwh" id="rxwheel" style="transform:rotate(${rol.ang}deg)">${wheelSvg(tab,280,true,k)}</div></div>
   ${res||`<button class="rxgo" data-a="girar" ${rol.spin||!n?'disabled':''}>${rol.spin?'Girando…':n?(gold?'Girar a dourada':'Girar!'):'Sem giro agora'}</button>`}
   ${!n&&!g?`<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.45;opacity:.92">${S.missoes.length?`Feche as ${S.missoes.length} missões do dia e ganhe 1 giro.`:''} Vender ${R.extra.indexOf('vender')>=0?'assinatura':''}${R.extra.indexOf('vender')>=0&&R.extra.indexOf('essen')>=0?' ou ':''}${R.extra.indexOf('essen')>=0?'combo':''} também dá giro.</p>`:''}
-  ${R.dobro?'<p style="margin:0;font:700 13px Inter,sans-serif">2× ativo: sua próxima ação aprovada vale o dobro.</p>':''}
+  ${R.dobro?'<p style="margin:0;font:700 13px Inter,sans-serif">2× ativo: sua próxima ação aprovada vale o dobro.</p>':''}${R.diaDobro?'<p style="margin:0;font:700 13px Inter,sans-serif">Dia em dobro ativo: suas ações de hoje valem o dobro.</p>':''}${R.escudo?'<p style="margin:0;font:700 13px Inter,sans-serif">🛡️ Escudo ativo: a próxima penalidade não tira XP.</p>':''}
   ${bar}<ul class="rxl" aria-label="Chances">${leg}</ul>
   <button class="rxb" data-a="vibtest" style="text-decoration:underline">Testar vibração</button>
   ${R.hoje.length?`<ul class="rxhoje" aria-label="Na roleta hoje">${R.hoje.map(h=>`<li><span class="av2" style="background:${esc(h.cor)}">${esc(h.nome[0])}</span><span><b>${esc(h.nome)}</b> tirou ${esc(h.txt)}</span><small>${esc(h.hora)}</small></li>`).join('')}</ul>`:''}
   </div>`;
 }
-const ROLETA_BIG=['x100','x200','pote','raro'];
+const ROLETA_BIG=['x100','x200','pote','raro','pix10','pix50','almoco','sair30','pomada'];
 function tique(){try{const l=document.createElement('label'),i=document.createElement('input');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;opacity:0';i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch(e){}}
 function vibrar(p){if(navigator.vibrate){try{if(navigator.vibrate(p))return}catch(e){}}const n=Array.isArray(p)?Math.ceil(p.length/2):1;for(let k=0;k<n;k++)setTimeout(tique,k*140)}
 function rolAng(w){const m=getComputedStyle(w).transform;if(!m||m==='none')return 0;const v=m.match(/matrix\(([^)]+)\)/);if(!v)return 0;const p=v[1].split(',').map(Number);return Math.atan2(p[1],p[0])*180/Math.PI}
