@@ -324,12 +324,17 @@ body.busy .busybar{opacity:1}
 .band.hero{padding:2px 18px 16px;margin-bottom:12px}.band.hero .cl{font-size:12.5px}.band.hero .big{font-size:clamp(38px,11vw,46px);margin:0 0 2px}.band.hero .big small{font-size:14px}
 .band.hero .wkc{font-size:13px}.band.hero .rk{width:58px;height:58px;box-shadow:0 0 0 4px rgba(255,255,255,.14)}.band.hero .rk b{font-size:22px}.band.hero .rk small{font-size:10px}
 .band.hero .pills{margin-top:8px}.band.hero .nx{margin:10px 0 6px;font-size:13px}.band.hero .pole{height:13px}.band.hero .nxi{width:36px;height:36px}.band.hero .nxi svg{width:26px;height:26px}
-.rol:not(.rmin){animation:rglow 1.6s ease-in-out infinite}.rol:not(.rmin) .go{animation:rbeat 1.6s ease-in-out infinite}.rol.rmin{animation:rglow2 2.2s ease-in-out infinite}.rol.rmin .go{animation:rbeat 2.2s ease-in-out infinite}
+.rol:not(.rmin){animation:rglow 1.6s ease-in-out infinite}.rol:not(.rmin) .go{animation:rbeat 1.6s ease-in-out infinite}.rol.rmin{animation:rpulse 1.3s ease-in-out infinite;border:2px solid #ffbe2e}.rol.rmin .go{animation:rbtn 1.3s ease-in-out infinite}
+.rol.rmin .rw svg{animation:rgira 6s linear infinite}.rol.rmin .hl{animation:rtxt 1.3s ease-in-out infinite}
 .rol .hl{font:800 21px/1.15 Rubik,sans-serif}.rol.rmin .hl{font-size:16px}
 @keyframes rglow{0%,100%{box-shadow:0 8px 22px rgba(11,42,125,.35),0 0 0 0 rgba(255,190,46,.7)}50%{box-shadow:0 8px 22px rgba(11,42,125,.35),0 0 0 9px rgba(255,190,46,0)}}
+@keyframes rpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,190,46,.9),0 6px 18px rgba(11,42,125,.35)}50%{transform:scale(1.025);box-shadow:0 0 0 12px rgba(255,190,46,0),0 10px 26px rgba(255,190,46,.45)}}
+@keyframes rbtn{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.12);filter:brightness(1.15)}}
+@keyframes rgira{to{transform:rotate(360deg)}}
+@keyframes rtxt{0%,100%{color:#fff}50%{color:#ffd76e}}
 @keyframes rglow2{0%,100%{box-shadow:0 0 0 0 rgba(255,190,46,.55)}50%{box-shadow:0 0 0 7px rgba(255,190,46,0)}}
 @keyframes rbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
-@media(prefers-reduced-motion:reduce){.rol,.rol .go{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.rol .go,.rol.rmin .rw svg{animation:none!important}.rol.rmin,.rol:not(.rmin){animation:rglow2 1.3s ease-in-out infinite!important}}
 .rol{background:#0b2a7d;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:14px;margin-bottom:12px;box-shadow:0 10px 28px rgba(11,42,125,.35);display:flex;flex-direction:column;gap:12px}
 .rol .rt{display:flex;gap:12px;align-items:center}.rol .rw{flex:none;animation:rspin 6s linear infinite}.rol .rtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rol .tg{display:flex;gap:6px;flex-wrap:wrap}.rol .tg span{border-radius:999px;padding:3px 9px;font:700 11px Inter,sans-serif;background:rgba(255,255,255,.14)}.rol .tg span.g{background:var(--gold);color:#3a2a00}
@@ -592,7 +597,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12f',PARADO=3;
+const VERSAO='26/12g',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
