@@ -577,7 +577,7 @@ async function boot(){
   loadPeople();
 }
 
-const VERSAO='26/12',PARADO=3;
+const VERSAO='26/12c',PARADO=3;
 function login(){
   const top=`<div class="lgtop"><div class="logo">${LOGO}</div><h1>XP do Xê</h1><span class="brand">Barbearia do Xê</span></div>`;
   if(loadErr)return `<div class="login">${top}<div class="sheet"><h2>Sem conexão</h2><p>Não deu para carregar o app: ${esc(loadErr)}</p><button class="btn wide" data-a="retry">Tentar de novo</button></div></div>`;
@@ -967,6 +967,17 @@ document.addEventListener('keydown',ev=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!typing())refresh(true)});
 setInterval(()=>{if(!document.hidden&&S&&!typing())refresh(true)},60000);
 render();boot();
+/* app instalado: confere se tem versão nova no GitHub e recarrega sozinho (o iPhone guarda a antiga por até 10 min) */
+async function novaVersao(){
+  if(!PWA||!/^https?:/.test(location.protocol))return;
+  try{
+    const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const VERSAO='([^']+)'/);if(!m||m[1]===VERSAO)return;
+    const k='xpv_'+m[1];if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+    location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+  }catch(e){}
+}
+novaVersao();document.addEventListener('visibilitychange',()=>{if(!document.hidden)novaVersao()});
 }
 </script>
 </body>
