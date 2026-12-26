@@ -845,10 +845,13 @@ function rolDraw(){
   ${!n&&!g?`<p style="margin:0;text-align:center;font-size:13.5px;line-height:1.45;opacity:.92">${S.missoes.length?`Feche as ${S.missoes.length} missões do dia e ganhe 1 giro.`:''} Vender ${R.extra.indexOf('vender')>=0?'assinatura':''}${R.extra.indexOf('vender')>=0&&R.extra.indexOf('essen')>=0?' ou ':''}${R.extra.indexOf('essen')>=0?'combo':''} também dá giro.</p>`:''}
   ${R.dobro?'<p style="margin:0;font:700 13px Inter,sans-serif">2× ativo: sua próxima ação aprovada vale o dobro.</p>':''}
   ${bar}<ul class="rxl" aria-label="Chances">${leg}</ul>
+  <button class="rxb" data-a="vibtest" style="text-decoration:underline">Testar vibração</button>
   ${R.hoje.length?`<ul class="rxhoje" aria-label="Na roleta hoje">${R.hoje.map(h=>`<li><span class="av2" style="background:${esc(h.cor)}">${esc(h.nome[0])}</span><span><b>${esc(h.nome)}</b> tirou ${esc(h.txt)}</span><small>${esc(h.hora)}</small></li>`).join('')}</ul>`:''}
   </div>`;
 }
 const ROLETA_BIG=['x100','x200','pote','raro'];
+function tique(){try{const l=document.createElement('label'),i=document.createElement('input');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;opacity:0';i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.body.appendChild(l);l.click();setTimeout(()=>l.remove(),50)}catch(e){}}
+function vibrar(p){if(navigator.vibrate){try{if(navigator.vibrate(p))return}catch(e){}}const n=Array.isArray(p)?Math.ceil(p.length/2):1;for(let k=0;k<n;k++)setTimeout(tique,k*140)}
 function rolAng(w){const m=getComputedStyle(w).transform;if(!m||m==='none')return 0;const v=m.match(/matrix\(([^)]+)\)/);if(!v)return 0;const p=v[1].split(',').map(Number);return Math.atan2(p[1],p[0])*180/Math.PI}
 function rolSom(ac,big){if(!ac)return;try{const t=ac.currentTime;(big?[523,659,784,1047]:[660,880]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t+i*.1;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.22,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.4);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.45)})}catch(e){}}
 function confete(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const d=document.createElement('div');d.className='cf';const cs=['#ffbe2e','#1747c4','#0f7a3d','#ffffff','#c8102e'];
@@ -857,7 +860,7 @@ async function girarRoleta(){
   if(rol.spin||!S||!S.roleta)return;
   const kind=rol.kind,tab=S.roleta.tab[kind],red=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  rol.spin=true;rol.res=null;rolDraw();
+  vibrar(30);rol.spin=true;rol.res=null;rolDraw();
   const w=$('rxwheel');
   if(!red){w.style.transition='transform 40s linear';w.style.transform=`rotate(${rol.ang+19200}deg)`}
   let r;
@@ -869,7 +872,7 @@ async function girarRoleta(){
   if(!red){w.style.transition='transform 4.6s cubic-bezier(.12,.62,.18,1)';w.style.transform=`rotate(${target}deg)`;await new Promise(f=>setTimeout(f,4700))}
   rol.ang=target%360;S=r;rol.spin=false;rol.res=r.giro;
   const big=ROLETA_BIG.includes(r.giro.k);rolSom(ac,big||r.giro.xp>=50);
-  if(navigator.vibrate)navigator.vibrate(big?[90,60,220]:70);
+  vibrar(big?[90,60,220,60,90]:70);
   if(big)confete();
   rolDraw();render();
 }
@@ -904,6 +907,7 @@ document.addEventListener('click',async ev=>{
   if(a==='rol'){const R=S.roleta;rol={open:true,kind:R&&!R.normal&&R.dourada?'dourada':'normal',spin:false,res:null,ang:0};rolDraw();return}
   if(a==='rolk'){if(!rol.spin){rol.kind=id==='dourada'?'dourada':'normal';rol.res=null;rolDraw()}return}
   if(a==='girar'){girarRoleta();return}
+  if(a==='vibtest'){vibrar(60);toast('1ª vibração agora. A 2ª vem em 2 segundos.');setTimeout(()=>{vibrar([80,60,200,60,80]);toast('2ª vibração agora (3 toques). Qual delas você sentiu?')},2000);return}
   if(a==='rolmore'){rol.res=null;rolDraw();return}
   if(a==='rolx'){if(rol.spin)return;rol.open=false;rolDraw();render();return}
   if(a==='rolcesta'){rol.open=false;rolDraw();tab='cesta';render();return}
